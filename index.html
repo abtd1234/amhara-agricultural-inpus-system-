@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amhara Agricultural Input Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#20352a}
+header{background:#176b45;color:white;padding:20px}
+header h2{margin:0 0 8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+button{padding:11px 15px;border:0;border-radius:7px;background:#176b45;color:white;cursor:pointer}
+nav button{background:#ffffff;color:#176b45}
+main{padding:18px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card,.panel{background:white;padding:17px;border-radius:10px;margin-bottom:15px;box-shadow:0 2px 7px #0001}
+.number{font-size:27px;font-weight:bold;color:#176b45}
+label{display:block;margin:12px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #bbb;border-radius:6px}
+.panel{margin-top:18px}
+.hidden{display:none}
+small{color:#66756b}
+footer{text-align:center;padding:20px;color:#66756b}
+</style>
+</head>
+<body>
+<header>
+<h2>Amhara Agricultural Input Management</h2>
+<div>የአማራ ክልል የግብርና ግብዓት አስተዳደር</div>
+<nav>
+<button onclick="showPage('home')">Dashboard</button>
+<button onclick="showPage('demand')">Demand Registration</button>
+<button onclick="showPage('records')">Records</button>
+</nav>
+</header>
+
+<main>
+<section id="home">
+<h2>Dashboard / ዋና ማሳያ</h2>
+<div class="cards">
+<div class="card">Demand Records<div class="number" id="total">0</div></div>
+<div class="card">Total Area (ha)<div class="number" id="area">0</div></div>
+<div class="card">Products<div class="number" id="products">0</div></div>
+</div>
+<div class="panel">
+<h3>Welcome / እንኳን ደህና መጡ</h3>
+<p>Collect, organize and review agricultural input demand data.</p>
+<p>የግብርና ግብዓት ፍላጎትን ለመሰብሰብና ለማደራጀት የተዘጋጀ የመጀመሪያ ፕሮቶታይፕ።</p>
+<small>Prototype only — sample entries are stored in this browser.</small>
+</div>
+</section>
+
+<section id="demand" class="hidden">
+<h2>Demand Registration / የፍላጎት መመዝገቢያ</h2>
+<div class="panel">
+<form id="demandForm">
+<label>Zone / ዞን</label>
+<input id="zone" required placeholder="Enter zone">
+<label>Woreda / ወረዳ</label>
+<input id="woreda" required placeholder="Enter woreda">
+<label>Kebele / ቀበሌ</label>
+<input id="kebele" required placeholder="Enter kebele">
+<label>Crop / ሰብል</label>
+<select id="crop" required>
+<option value="">Select crop</option>
+<option>Maize / በቆሎ</option>
+<option>Wheat / ስንዴ</option>
+<option>Teff / ጤፍ</option>
+<option>Other / ሌላ</option>
+</select>
+<label>Season / የምርት ወቅት</label>
+<select id="season">
+<option>Meher / መኸር</option>
+<option>Belg / በልግ</option>
+</select>
+<label>Cultivated Area (hectares) / የማሳ ስፋት</label>
+<input id="areaInput" type="number" min="0.01" step="0.01" required>
+<label>Input Product / ግብዓት</label>
+<select id="product">
+<option>Urea</option><option>NPS</option>
+<option>Improved Seed / የተሻሻለ ዘር</option>
+</select>
+<label>Requested Quantity (kg) / የተጠየቀ መጠን</label>
+<input id="quantity" type="number" min="0.01" step="0.01" required>
+<button type="submit">Save Record / መዝግብ</button>
+</form>
+<p id="message" role="status"></p>
+</div>
+</section>
+
+<section id="records" class="hidden">
+<h2>Demand Records / የተመዘገቡ መረጃዎች</h2>
+<div class="panel">
+<p id="recordList">No records yet.</p>
+<button onclick="exportCSV()">Export CSV</button>
+</div>
+</section>
+</main>
+<footer>Amhara Agricultural Input Management — Prototype</footer>
+
+<script>
+let records=[];
+try{records=JSON.parse(localStorage.getItem('amharaRecords')||'[]')}catch(e){records=[]}
+function showPage(page){
+['home','demand','records'].forEach(id=>
+document.getElementById(id).classList.toggle('hidden',id!==page));
+if(page==='records') renderRecords();
+}
+function updateDashboard(){
+document.getElementById('total').textContent=records.length;
+document.getElementById('area').textContent=
+records.reduce((s,r)=>s+r.area,0).toFixed(2);
+document.getElementById('products').textContent=
+new Set(records.map(r=>r.product)).size;
+}
+document.getElementById('demandForm').addEventListener('submit',function(e){
+e.preventDefault();
+const r={
+id:Date.now().toString(),
+zone:document.getElementById('zone').value.trim(),
+woreda:document.getElementById('woreda').value.trim(),
+kebele:document.getElementById('kebele').value.trim(),
+crop:document.getElementById('crop').value,
+season:document.getElementById('season').value,
+area:Number(document.getElementById('areaInput').value),
+product:document.getElementById('product').value,
+quantity:Number(document.getElementById('quantity').value)
+};
+if(!r.zone||!r.woreda||!r.kebele||r.area<=0||r.quantity<=0)return;
+records.push(r);
+localStorage.setItem('amharaRecords',JSON.stringify(records));
+this.reset();
+document.getElementById('message').textContent='Saved on this device / በዚህ መሣሪያ ተመዝግቧል።';
+updateDashboard();
+});
+function renderRecords(){
+const el=document.getElementById('recordList');
+if(!records.length){el.textContent='No records yet.';return}
+el.innerHTML=records.map(r=>
+`<div class="card"><b>${escapeText(r.kebele)}</b> — ${escapeText(r.crop)}<br>
+Area: ${r.area} ha | ${escapeText(r.product)}: ${r.quantity} kg</div>`
+).join('');
+}
+function escapeText(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function exportCSV(){
+const rows=[['Zone','Woreda','Kebele','Crop','Season','Area ha','Product','Quantity kg'],
+...records.map(r=>[r.zone,r.woreda,r.kebele,r.crop,r.season,r.area,r.product,r.quantity])];
+const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='amhara-demand-records.csv';a.click();URL.revokeObjectURL(a.href);
+}
+updateDashboard();
+</script>
+</body>
+</html>
