@@ -93,6 +93,16 @@ footer{text-align:center;padding:20px;color:#66756b}
 <h2>Demand Records / የተመዘገቡ መረጃዎች</h2>
 <div class="panel">
 <p id="recordList">No records yet.</p>
+  <div class="panel">
+  <h3>Search Records / መረጃ ፈልግ</h3>
+
+  <input
+    type="text"
+    id="searchRecords"
+    placeholder="Search Zone, Woreda, Kebele or Crop..."
+    oninput="renderRecords()"
+  >
+</div>
 <button onclick="exportCSV()">Export CSV</button>
 </div>
 </section>
