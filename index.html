@@ -196,32 +196,47 @@ footer{text-align:center;padding:20px;color:#66756b}
 </main>
 <footer>Amhara Agricultural Input Management — Prototype</footer>
   <script>
-  // PROTOTYPE LOGIN SYSTEM
+// PROTOTYPE LOGIN SYSTEM
 
-const loginForm = document.getElementById("loginForm");
+function checkLogin() {
+    if (localStorage.getItem("loggedInUser")) {
+        document.getElementById("loginScreen").style.display = "none";
+    } else {
+        document.getElementById("loginScreen").style.display = "flex";
+    }
+}
 
-loginForm.addEventListener("submit", function(event) {
+document.getElementById("loginForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const username = document.getElementById("username").value;
+    const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
     const role = document.getElementById("userRole").value;
     const message = document.getElementById("loginMessage");
 
-    // Demo login credentials
     if (username === "admin" && password === "1234") {
-
-        document.getElementById("loginScreen").style.display = "none";
-
         localStorage.setItem("loggedInUser", username);
         localStorage.setItem("userRole", role);
 
+        document.getElementById("loginScreen").style.display = "none";
+
         alert("Login Successful!");
+        showPage("home");
+        updateDashboard();
 
     } else {
         message.textContent = "Invalid username or password!";
         message.style.color = "red";
     }
+});
+
+function logout() {
+    localStorage.removeItem("loggedInUser");
+    localStorage.removeItem("userRole");
+    location.reload();
+}
+
+window.addEventListener("DOMContentLoaded", checkLogin);                 
 });  
 let records=[];
 
