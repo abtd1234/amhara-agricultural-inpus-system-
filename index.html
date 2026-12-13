@@ -108,144 +108,241 @@ footer{text-align:center;padding:20px;color:#66756b}
 </section>
 </main>
 <footer>Amhara Agricultural Input Management — Prototype</footer>
-
-<script>
+  <script>
 let records=[];
-try{records=JSON.parse(localStorage.getItem('amharaRecords')||'[]')}catch(e){records=[]}
+
+try {
+  records=JSON.parse(
+    localStorage.getItem('amharaRecords')||'[]'
+  );
+  if(!Array.isArray(records)) records=[];
+} catch(e) {
+  records=[];
+}
+
+function saveRecords(){
+  localStorage.setItem(
+    'amharaRecords',
+    JSON.stringify(records)
+  );
+}
+
 function showPage(page){
-['home','demand','records'].forEach(id=>
-document.getElementById(id).classList.toggle('hidden',id!==page));
-if(page==='records') renderRecords();
+  ['home','demand','records'].forEach(id=>{
+    document.getElementById(id)
+    .classList.toggle('hidden',id!==page);
+  });
+
+  if(page==='records') renderRecords();
 }
+
 function updateDashboard(){
-document.getElementById('total').textContent=records.length;
-document.getElementById('area').textContent=
-records.reduce((s,r)=>s+r.area,0).toFixed(2);
-document.getElementById('products').textContent=
-new Set(records.map(r=>r.product)).size;
+  document.getElementById('total').textContent=
+  records.length;
+
+  document.getElementById('area').textContent=
+  records.reduce((s,r)=>s+Number(r.area||0),0)
+  .toFixed(2);
+
+  document.getElementById('products').textContent=
+  new Set(records.map(r=>r.product)).size;
 }
-document.getElementById('demandForm').addEventListener('submit',function(e){
-e.preventDefault();
-const r={
-id:Date.now().toString(),
-zone:document.getElementById('zone').value.trim(),
-woreda:document.getElementById('woreda').value.trim(),
-kebele:document.getElementById('kebele').value.trim(),
-crop:document.getElementById('crop').value,
-season:document.getElementById('season').value,
-area:Number(document.getElementById('areaInput').value),
-product:document.getElementById('product').value,
-quantity:Number(document.getElementById('quantity').value)
-};
-if(!r.zone||!r.woreda||!r.kebele||r.area<=0||r.quantity<=0)return;
-records.push(r);
-localStorage.setItem('amharaRecords',JSON.stringify(records));
-this.reset();
-document.getElementById('message').textContent='Saved on this device / በዚህ መሣሪያ ተመዝግቧል።';
-updateDashboard();
+
+document.getElementById('demandForm')
+.addEventListener('submit',function(e){
+
+  e.preventDefault();
+
+  const r={
+    id:Date.now().toString(),
+    zone:document.getElementById('zone').value.trim(),
+    woreda:document.getElementById('woreda').value.trim(),
+    kebele:document.getElementById('kebele').value.trim(),
+    crop:document.getElementById('crop').value,
+    season:document.getElementById('season').value,
+    area:Number(document.getElementById('areaInput').value),
+    product:document.getElementById('product').value,
+    quantity:Number(document.getElementById('quantity').value),
+    status:'Pending'
+  };
+
+  if(!r.zone||!r.woreda||!r.kebele||
+     r.area<=0||r.quantity<=0||
+     !Number.isFinite(r.area)||
+     !Number.isFinite(r.quantity)) return;
+
+  records.push(r);
+  saveRecords();
+
+  this.reset();
+
+  document.getElementById('message').textContent=
+  'Saved successfully / በትክክል ተመዝግቧል።';
+
+  updateDashboard();
 });
+
 function renderRecords(){
 
-const el=document.getElementById('recordList');
+  const el=document.getElementById('recordList');
 
-const search=document.getElementById('searchRecords')
-.value.toLowerCase().trim();
+  const search=document.getElementById('searchRecords')
+  .value.toLowerCase().trim();
 
-const filtered=records.filter(r=>
-[r.zone,r.woreda,r.kebele,r.crop,r.product]
-.some(v=>String(v).toLowerCase().includes(search))
-);
+  const filtered=records.filter(r=>
+    [r.zone,r.woreda,r.kebele,r.crop,r.product]
+    .some(v=>String(v||'').toLowerCase().includes(search))
+  );
 
-if(!filtered.length){
-el.textContent='No matching records found.';
-return;
+  if(!filtered.length){
+    el.textContent='No matching records found.';
+    return;
+  }
+
+  el.innerHTML=filtered.map(r=>`
+    <div class="card">
+      <b>${escapeText(r.kebele)}</b> -
+      ${escapeText(r.crop)}<br><br>
+
+      Zone: ${escapeText(r.zone)}<br>
+      Woreda: ${escapeText(r.woreda)}<br>
+      Season: ${escapeText(r.season)}<br>
+      Area: ${Number(r.area).toFixed(2)} ha<br>
+      Product: ${escapeText(r.product)}<br>
+      Quantity: ${Number(r.quantity)} kg<br>
+
+      Status: <b>${escapeText(r.status||'Pending')}</b>
+
+      <br><br>
+
+      <button onclick="editRecord('${r.id}')">
+      Edit
+      </button>
+
+      <button onclick="deleteRecord('${r.id}')">
+      Delete
+      </button>
+
+      <button onclick="verifyRecord('${r.id}')">
+      Verify
+      </button>
+
+      <button onclick="rejectRecord('${r.id}')">
+      Reject
+      </button>
+    </div>
+  `).join('');
 }
 
-el.innerHTML=filtered.map(r=>
-`<div class="card">
-<b>${escapeText(r.kebele)}</b> -
-${escapeText(r.crop)}<br>
-Zone: ${escapeText(r.zone)}<br>
-Woreda: ${escapeText(r.woreda)}<br>
-Area: ${r.area} ha |
-${escapeText(r.product)}: ${r.quantity} kg
-</div>`
-).join('');
- function editRecord(id){
-const r=records.find(x=>x.id===id);
-if(!r)return;
+function editRecord(id){
 
-const area=prompt("Enter new area (ha):",r.area);
-if(area===null)return;
+  const r=records.find(x=>x.id===id);
+  if(!r)return;
 
-const quantity=prompt("Enter new quantity (kg):",r.quantity);
-if(quantity===null)return;
+  const area=prompt('Enter new area (ha):',r.area);
+  if(area===null)return;
 
-if(Number(area)<=0 || Number(quantity)<=0){
-alert("Enter valid positive numbers.");
-return;
-}
+  const quantity=prompt(
+    'Enter new quantity (kg):',r.quantity
+  );
+  if(quantity===null)return;
 
-r.area=Number(area);
-r.quantity=Number(quantity);
+  if(!Number.isFinite(Number(area))||
+     !Number.isFinite(Number(quantity))||
+     Number(area)<=0||Number(quantity)<=0){
+    alert('Enter valid positive numbers.');
+    return;
+  }
 
-localStorage.setItem('amharaRecords',JSON.stringify(records));
-updateDashboard();
-renderRecords();
+  r.area=Number(area);
+  r.quantity=Number(quantity);
+
+  saveRecords();
+  updateDashboard();
+  renderRecords();
 }
 
 function deleteRecord(id){
-if(!confirm("Are you sure you want to delete this record?"))return;
 
-records=records.filter(r=>r.id!==id);
+  if(!confirm('Are you sure you want to delete this record?'))
+  return;
 
-localStorage.setItem('amharaRecords',JSON.stringify(records));
-updateDashboard();
-renderRecords();
-} 
- function verifyRecord(id){
-const r=records.find(x=>x.id===id);
-if(!r)return;
+  records=records.filter(r=>r.id!==id);
 
-r.status='Verified';
+  saveRecords();
+  updateDashboard();
+  renderRecords();
+}
 
-localStorage.setItem(
-'amharaRecords',
-JSON.stringify(records)
-);
+function verifyRecord(id){
 
-renderRecords();
-alert('Record verified successfully.');
+  const r=records.find(x=>x.id===id);
+  if(!r)return;
+
+  r.status='Verified';
+
+  saveRecords();
+  renderRecords();
+
+  alert('Record verified successfully.');
 }
 
 function rejectRecord(id){
-const r=records.find(x=>x.id===id);
-if(!r)return;
 
-if(!confirm('Reject this record?'))return;
+  const r=records.find(x=>x.id===id);
+  if(!r)return;
 
-r.status='Rejected';
+  if(!confirm('Reject this record?'))return;
 
-localStorage.setItem(
-'amharaRecords',
-JSON.stringify(records)
-);
+  r.status='Rejected';
 
-renderRecords();
-} 
-
+  saveRecords();
+  renderRecords();
 }
+
 function escapeText(s){
-return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
 }
+
 function exportCSV(){
-const rows=[['Zone','Woreda','Kebele','Crop','Season','Area ha','Product','Quantity kg'],
-...records.map(r=>[r.zone,r.woreda,r.kebele,r.crop,r.season,r.area,r.product,r.quantity])];
-const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
-const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-a.download='amhara-demand-records.csv';a.click();URL.revokeObjectURL(a.href);
+
+  const rows=[
+    ['Zone','Woreda','Kebele','Crop','Season',
+     'Area ha','Product','Quantity kg','Status'],
+
+    ...records.map(r=>[
+      r.zone,r.woreda,r.kebele,r.crop,r.season,
+      r.area,r.product,r.quantity,r.status||'Pending'
+    ])
+  ];
+
+  const csv=rows.map(row=>
+    row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"')
+    .join(',')
+  ).join('\n');
+
+  const blob=new Blob(
+    ['\uFEFF'+csv],
+    {type:'text/csv;charset=utf-8;'}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+
+  a.href=url;
+  a.download='amhara-demand-records.csv';
+  a.click();
+
+  URL.revokeObjectURL(url);
 }
+
 updateDashboard();
 </script>
 </body>
