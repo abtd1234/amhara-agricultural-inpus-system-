@@ -171,6 +171,38 @@ Area: ${r.area} ha |
 ${escapeText(r.product)}: ${r.quantity} kg
 </div>`
 ).join('');
+ function editRecord(id){
+const r=records.find(x=>x.id===id);
+if(!r)return;
+
+const area=prompt("Enter new area (ha):",r.area);
+if(area===null)return;
+
+const quantity=prompt("Enter new quantity (kg):",r.quantity);
+if(quantity===null)return;
+
+if(Number(area)<=0 || Number(quantity)<=0){
+alert("Enter valid positive numbers.");
+return;
+}
+
+r.area=Number(area);
+r.quantity=Number(quantity);
+
+localStorage.setItem('amharaRecords',JSON.stringify(records));
+updateDashboard();
+renderRecords();
+}
+
+function deleteRecord(id){
+if(!confirm("Are you sure you want to delete this record?"))return;
+
+records=records.filter(r=>r.id!==id);
+
+localStorage.setItem('amharaRecords',JSON.stringify(records));
+updateDashboard();
+renderRecords();
+} 
 
 }
 function escapeText(s){
