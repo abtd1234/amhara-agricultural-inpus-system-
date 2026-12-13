@@ -203,6 +203,36 @@ localStorage.setItem('amharaRecords',JSON.stringify(records));
 updateDashboard();
 renderRecords();
 } 
+ function verifyRecord(id){
+const r=records.find(x=>x.id===id);
+if(!r)return;
+
+r.status='Verified';
+
+localStorage.setItem(
+'amharaRecords',
+JSON.stringify(records)
+);
+
+renderRecords();
+alert('Record verified successfully.');
+}
+
+function rejectRecord(id){
+const r=records.find(x=>x.id===id);
+if(!r)return;
+
+if(!confirm('Reject this record?'))return;
+
+r.status='Rejected';
+
+localStorage.setItem(
+'amharaRecords',
+JSON.stringify(records)
+);
+
+renderRecords();
+} 
 
 }
 function escapeText(s){
