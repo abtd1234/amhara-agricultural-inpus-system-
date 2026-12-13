@@ -145,12 +145,33 @@ document.getElementById('message').textContent='Saved on this device / በዚህ
 updateDashboard();
 });
 function renderRecords(){
+
 const el=document.getElementById('recordList');
-if(!records.length){el.textContent='No records yet.';return}
-el.innerHTML=records.map(r=>
-`<div class="card"><b>${escapeText(r.kebele)}</b> — ${escapeText(r.crop)}<br>
-Area: ${r.area} ha | ${escapeText(r.product)}: ${r.quantity} kg</div>`
+
+const search=document.getElementById('searchRecords')
+.value.toLowerCase().trim();
+
+const filtered=records.filter(r=>
+[r.zone,r.woreda,r.kebele,r.crop,r.product]
+.some(v=>String(v).toLowerCase().includes(search))
+);
+
+if(!filtered.length){
+el.textContent='No matching records found.';
+return;
+}
+
+el.innerHTML=filtered.map(r=>
+`<div class="card">
+<b>${escapeText(r.kebele)}</b> -
+${escapeText(r.crop)}<br>
+Zone: ${escapeText(r.zone)}<br>
+Woreda: ${escapeText(r.woreda)}<br>
+Area: ${r.area} ha |
+${escapeText(r.product)}: ${r.quantity} kg
+</div>`
 ).join('');
+
 }
 function escapeText(s){
 return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
