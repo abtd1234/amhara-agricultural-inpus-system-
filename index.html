@@ -235,11 +235,9 @@ function logout() {
     localStorage.removeItem("loggedInUser");
     localStorage.removeItem("userRole");
     location.reload();
-}
+window.addEventListener("DOMContentLoaded", checkLogin);
 
-window.addEventListener("DOMContentLoaded", checkLogin);                 
-});  
-let records=[];
+let records=[];  
 
 try {
   records=JSON.parse(
