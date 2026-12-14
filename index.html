@@ -528,7 +528,15 @@ function setupDemandForm() {
     });
 }
 
-// 10. DISPLAY RECORDS
+ // 10. DISPLAY RECORDS - TABLE AND CARD VIEW
+
+let recordsView = 'both';
+
+function setRecordsView(view) {
+  recordsView = view;
+  renderRecords();
+}
+
 function renderRecords() {
 
   const el = document.getElementById('recordList');
@@ -537,59 +545,95 @@ function renderRecords() {
     .value.toLowerCase().trim();
 
   const filtered = records.filter(r =>
-
     [
       r.zone,
       r.woreda,
       r.kebele,
       r.crop,
-      r.product
+      r.product,
+      r.status
     ].some(v =>
       String(v || '').toLowerCase().includes(search)
     )
   );
 
   if (!filtered.length) {
-
-    el.textContent = 'No matching records found.';
+    el.innerHTML = 'No matching records found.';
     return;
   }
 
-  el.innerHTML = filtered.map(r => `
-
+  const cards = filtered.map(r => `
     <div class="card">
-
-      <b>${escapeText(r.kebele)}</b> -
-      ${escapeText(r.crop)}<br><br>
-
-      Zone: ${escapeText(r.zone)}<br>
-
-      Woreda: ${escapeText(r.woreda)}<br>
-
-      Season: ${escapeText(r.season)}<br>
-
-      Area: ${Number(r.area).toFixed(2)} ha<br>
-
-      Product: ${escapeText(r.product)}<br>
-
-      Quantity: ${Number(r.quantity)} kg<br>
-
-      Status: <b>${escapeText(r.status || 'Pending')}</b>
-
-      <br><br>
+      <h3>${escapeText(r.kebele)}</h3>
+      <p>Zone: ${escapeText(r.zone)}</p>
+      <p>Woreda: ${escapeText(r.woreda)}</p>
+      <p>Crop: ${escapeText(r.crop)}</p>
+      <p>Area: ${Number(r.area).toFixed(2)} ha</p>
+      <p>Product: ${escapeText(r.product)}</p>
+      <p>Quantity: ${Number(r.quantity)} kg</p>
+      <p>Status: <b>${escapeText(r.status || 'Pending')}</b></p>
 
       <button onclick="editRecord('${r.id}')">Edit</button>
-
       <button onclick="deleteRecord('${r.id}')">Delete</button>
-
       <button onclick="verifyRecord('${r.id}')">Verify</button>
-
       <button onclick="rejectRecord('${r.id}')">Reject</button>
+    </div>
+  `).join('');
 
+  const tableRows = filtered.map(r => `
+    <tr>
+      <td>${escapeText(r.zone)}</td>
+      <td>${escapeText(r.woreda)}</td>
+      <td>${escapeText(r.kebele)}</td>
+      <td>${escapeText(r.crop)}</td>
+      <td>${Number(r.area).toFixed(2)}</td>
+      <td>${escapeText(r.product)}</td>
+      <td>${Number(r.quantity)}</td>
+      <td>${escapeText(r.status || 'Pending')}</td>
+      <td>
+        <button onclick="editRecord('${r.id}')">Edit</button>
+        <button onclick="deleteRecord('${r.id}')">Delete</button>
+        <button onclick="verifyRecord('${r.id}')">Verify</button>
+        <button onclick="rejectRecord('${r.id}')">Reject</button>
+      </td>
+    </tr>
+  `).join('');
+
+  el.innerHTML = `
+    <div style="margin-bottom:15px">
+      <button onclick="setRecordsView('both')">Both</button>
+      <button onclick="setRecordsView('table')">Table View</button>
+      <button onclick="setRecordsView('cards')">Card View</button>
     </div>
 
-  `).join('');
-}
+    ${recordsView !== 'table' ? `
+      <h3>Card View</h3>
+      <div class="cards">${cards}</div>
+    ` : ''}
+
+    ${recordsView !== 'cards' ? `
+      <h3>Table View</h3>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;min-width:850px">
+          <thead>
+            <tr>
+              <th>Zone</th>
+              <th>Woreda</th>
+              <th>Kebele</th>
+              <th>Crop</th>
+              <th>Area (ha)</th>
+              <th>Product</th>
+              <th>Quantity (kg)</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+    ` : ''}
+  `;
+}   
 
 // 11. EDIT RECORD
 function editRecord(id) {
