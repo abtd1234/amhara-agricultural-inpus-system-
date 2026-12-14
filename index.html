@@ -130,9 +130,48 @@ footer{text-align:center;padding:20px;color:#66756b}
 <section id="home">
 <h2>Dashboard / ዋና ማሳያ</h2>
 <div class="cards">
-<div class="card">Demand Records<div class="number" id="total">0</div></div>
-<div class="card">Total Area (ha)<div class="number" id="area">0</div></div>
-<div class="card">Products<div class="number" id="products">0</div></div>
+<div class="cards">
+
+  <div class="card">
+    Total Records
+    <div class="number" id="total">0</div>
+  </div>
+
+  <div class="card">
+    Pending
+    <div class="number" id="pending">0</div>
+  </div>
+
+  <div class="card">
+    Verified
+    <div class="number" id="verified">0</div>
+  </div>
+
+  <div class="card">
+    Rejected
+    <div class="number" id="rejected">0</div>
+  </div>
+
+  <div class="card">
+    Total Area (ha)
+    <div class="number" id="area">0</div>
+  </div>
+
+  <div class="card">
+    Fertilizer Demand (kg)
+    <div class="number" id="fertilizer">0</div>
+  </div>
+
+  <div class="card">
+    Improved Seed Demand (kg)
+    <div class="number" id="seed">0</div>
+  </div>
+
+  <div class="card">
+    Products
+    <div class="number" id="products">0</div>
+  </div>
+
 </div>
 <div class="panel">
 <h3>Welcome / እንኳን ደህና መጡ</h3>
@@ -309,18 +348,62 @@ function showPage(page) {
 }
 
 // 8. DASHBOARD UPDATE
+
 function updateDashboard() {
 
-  document.getElementById('total').textContent =
-    records.length;
+  const total = records.length;
+
+  const pending = records.filter(
+    r => (r.status || 'Pending') === 'Pending'
+  ).length;
+
+  const verified = records.filter(
+    r => r.status === 'Verified'
+  ).length;
+
+  const rejected = records.filter(
+    r => r.status === 'Rejected'
+  ).length;
+
+  const area = records.reduce(
+    (sum, r) => sum + Number(r.area || 0), 0
+  );
+
+  const seedDemand = records
+    .filter(r => /seed|ዘር/i.test(r.product || ''))
+    .reduce(
+      (sum, r) => sum + Number(r.quantity || 0), 0
+    );
+
+  const fertilizerDemand = records
+    .filter(r => !/seed|ዘር/i.test(r.product || ''))
+    .reduce(
+      (sum, r) => sum + Number(r.quantity || 0), 0
+    );
+
+  const products = new Set(
+    records.map(r => r.product)
+  ).size;
+
+  document.getElementById('total').textContent = total;
+
+  document.getElementById('pending').textContent = pending;
+
+  document.getElementById('verified').textContent = verified;
+
+  document.getElementById('rejected').textContent = rejected;
 
   document.getElementById('area').textContent =
-    records.reduce(
-      (sum, r) => sum + Number(r.area || 0), 0
-    ).toFixed(2);
+    area.toFixed(2);
+
+  document.getElementById('fertilizer').textContent =
+    fertilizerDemand.toFixed(2);
+
+  document.getElementById('seed').textContent =
+    seedDemand.toFixed(2);
 
   document.getElementById('products').textContent =
-    new Set(records.map(r => r.product)).size;
+    products;
 }
 
 // 9. DEMAND REGISTRATION
