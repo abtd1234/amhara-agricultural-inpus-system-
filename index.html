@@ -136,6 +136,32 @@ footer{text-align:center;padding:20px;color:#66756b}
     padding: 15px;
   }
 }  
+/* Mobile Responsive Records */
+
+#recordList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  width: 100%;
+}
+
+#recordList .card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+#recordList .card button {
+  margin: 4px;
+  max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  #recordList {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}  
 </style>
 </head>
 <body>
