@@ -209,31 +209,35 @@ function checkLogin() {
 
 window.addEventListener("DOMContentLoaded", function() {
 
-}); 
+    document.getElementById("loginForm").addEventListener("submit", function(event) {
 
-document.getElementById("loginForm").addEventListener("submit", function(event) {
+        event.preventDefault();
 
-    const username = document.getElementById("username").value.trim();
-    const password = document.getElementById("password").value;
-    const role = document.getElementById("userRole").value;
-    const message = document.getElementById("loginMessage");
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        const role = document.getElementById("userRole").value;
+        const message = document.getElementById("loginMessage");
 
-    if (username === "admin" && password === "1234") {
-        localStorage.setItem("loggedInUser", username);
-        localStorage.setItem("userRole", role);
+        if (username === "admin" && password === "1234") {
 
-        document.getElementById("loginScreen").style.display = "none";
+            localStorage.setItem("loggedInUser", username);
+            localStorage.setItem("userRole", role);
 
-        alert("Login Successful!");
-        showPage("home");
-        updateDashboard();
+            document.getElementById("loginScreen").style.display = "none";
 
-    } else {
-        message.textContent = "Invalid username or password!";
-        message.style.color = "red";
-    }
+            alert("Login Successful!");
+            showPage("home");
+            updateDashboard();
+
+        } else {
+            message.textContent = "Invalid username or password!";
+            message.style.color = "red";
+        }
+
+    });
+
 });
-
+      
 function logout() {
     localStorage.removeItem("loggedInUser");
     localStorage.removeItem("userRole");
