@@ -506,10 +506,14 @@ function setupDemandForm() {
     .addEventListener('submit', function(e) {
 
       e.preventDefault();
+      
+const nextId = records.length + 1;
 
+const recordId = 'DEM-' +
+  String(nextId).padStart(3, '0');
       const r = {
 
-        id: Date.now().toString(),
+    id: recordId,  
 
         zone: document.getElementById('zone').value.trim(),
 
