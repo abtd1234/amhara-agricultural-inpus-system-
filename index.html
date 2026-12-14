@@ -207,8 +207,11 @@ function checkLogin() {
     }
 }
 
+window.addEventListener("DOMContentLoaded", function() {
+
+}); 
+
 document.getElementById("loginForm").addEventListener("submit", function(event) {
-    event.preventDefault();
 
     const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
@@ -235,7 +238,7 @@ function logout() {
     localStorage.removeItem("loggedInUser");
     localStorage.removeItem("userRole");
     location.reload();
-window.addEventListener("DOMContentLoaded", checkLogin);
+checkLogin()
 
 let records=[];  
 
