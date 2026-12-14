@@ -81,6 +81,61 @@ footer{text-align:center;padding:20px;color:#66756b}
   font-size: 16px;
   cursor: pointer;
 }
+/* RESPONSIVE DASHBOARD DESIGN */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.card {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.panel {
+  width: 100%;
+  margin-top: 20px;
+}
+
+@media (min-width: 768px) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 12px;
+  }
+
+  header {
+    padding: 15px;
+  }
+
+  nav button {
+    flex: 1 1 40%;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    padding: 13px;
+    font-size: 14px;
+  }
+
+  .number {
+    font-size: 24px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+}  
 </style>
 </head>
 <body>
