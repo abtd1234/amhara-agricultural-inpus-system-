@@ -687,6 +687,30 @@ function setRecordsView(view) {
   renderRecords();
 }
 
+  // FILTER RECORDS BY USER ROLE
+function getVisibleRecords() {
+
+  const role = localStorage.getItem("userRole");
+  const username = localStorage.getItem("loggedInUser");
+
+  if (role === "Regional Admin") {
+    return records;
+  }
+
+  if (role === "Zone Officer") {
+    return records.filter(r => r.zone === username);
+  }
+
+  if (role === "Woreda Officer") {
+    return records.filter(r => r.woreda === username);
+  }
+
+  if (role === "Kebele Officer") {
+    return records.filter(r => r.kebele === username);
+  }
+
+  return [];
+}  
 function renderRecords() {
 
   const el = document.getElementById('recordList');
@@ -694,7 +718,9 @@ function renderRecords() {
   const search = document.getElementById('searchRecords')
     .value.toLowerCase().trim();
 
-  const filtered = records.filter(r =>
+  const visibleRecords = getVisibleRecords();
+
+const filtered = visibleRecords.filter(r =>
     [
       r.zone,
       r.woreda,
