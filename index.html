@@ -443,7 +443,46 @@ footer{text-align:center;padding:20px;color:#66756b}
 </div>
 </section>
 
-<section id="records" class="hidden">
+<section id="reports" style="display:none;">
+
+  <h2>Reports / ሪፖርቶች</h2>
+
+  <div class="cards">
+
+    <div class="card">
+      <h3>Total Records</h3>
+      <p id="reportTotal">0</p>
+    </div>
+
+    <div class="card">
+      <h3>Total Area (ha)</h3>
+      <p id="reportArea">0</p>
+    </div>
+
+    <div class="card">
+      <h3>Total Quantity</h3>
+      <p id="reportQuantity">0</p>
+    </div>
+
+    <div class="card">
+      <h3>Pending</h3>
+      <p id="reportPending">0</p>
+    </div>
+
+    <div class="card">
+      <h3>Verified</h3>
+      <p id="reportVerified">0</p>
+    </div>
+
+    <div class="card">
+      <h3>Rejected</h3>
+      <p id="reportRejected">0</p>
+    </div>
+
+  </div>
+
+</section>
+  <section id="records" class="hidden">
 <h2>Demand Records / የተመዘገቡ መረጃዎች</h2>
 <div class="panel">
 <div class="panel">
@@ -482,12 +521,12 @@ try {
   records = [];
 }
 
-// USER ROLE PERMISSIONS
-const rolePermissions = {
-  "Regional Admin": ["home", "demand", "records"],
-  "Zone Officer": ["home", "demand", "records"],
-  "Woreda Officer": ["home", "demand", "records"],
-  "Kebele Officer": ["home", "demand", "records"]
+ // USER ROLE PERMISSIONS
+    const rolePermissions = {
+  "Regional Admin": ["home", "demand", "records", "reports"],
+  "Zone Officer": ["home", "demand", "records", "reports"],
+  "Woreda Officer": ["home", "demand", "records", "reports"],
+  "Kebele Officer": ["home", "demand", "records", "reports"]
 };
 // 2. LOGIN CHECK
 function checkLogin() {
@@ -691,7 +730,29 @@ function saveRecords() {
   URL.revokeObjectURL(url);
 
   alert("CSV exported successfully!");
-}   
+}
+function updateReports() {
+
+  const data = getVisibleRecords();
+
+  document.getElementById("reportTotal").textContent =
+    data.length;
+
+  document.getElementById("reportArea").textContent =
+    data.reduce((sum, r) => sum + Number(r.area || 0), 0).toFixed(2);
+
+  document.getElementById("reportQuantity").textContent =
+    data.reduce((sum, r) => sum + Number(r.quantity || 0), 0);
+
+  document.getElementById("reportPending").textContent =
+    data.filter(r => r.status === "Pending").length;
+
+  document.getElementById("reportVerified").textContent =
+    data.filter(r => r.status === "Verified").length;
+
+  document.getElementById("reportRejected").textContent =
+    data.filter(r => r.status === "Rejected").length;
+}    
     
  // 7. PAGE NAVIGATION
 function showPage(page) {
@@ -706,7 +767,7 @@ function showPage(page) {
     return;
   }
 
-  ['home', 'demand', 'records'].forEach(id => {
+  ['home', 'demand', 'records', 'reports'.forEach(id => {
 
     document.getElementById(id)
       .classList.toggle('hidden', id !== page);
