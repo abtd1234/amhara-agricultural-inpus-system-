@@ -611,9 +611,11 @@ function renderRecords() {
     </div>
   `).join('');
 
-  const tableRows = filtered.map(r => `
+  const tableRows = filtered.map((r, index) => `
     <tr>
-      <td>${escapeText(r.zone)}</td>
+     <tr>
+  <td>${String(index + 1).padStart(2, '0')}</td>
+  <td>${escapeText(r.zone)}</td> 
       <td>${escapeText(r.woreda)}</td>
       <td>${escapeText(r.kebele)}</td>
       <td>${escapeText(r.crop)}</td>
@@ -648,6 +650,7 @@ function renderRecords() {
         <table style="width:100%;border-collapse:collapse;min-width:850px">
           <thead>
             <tr>
+           <th>No.</th> 
               <th>Zone</th>
               <th>Woreda</th>
               <th>Kebele</th>
