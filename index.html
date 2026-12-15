@@ -700,6 +700,19 @@ r.quantity > 100000000
         return;
       }
 
+   const duplicate = records.some(old =>
+  old.zone.toLowerCase() === r.zone.toLowerCase() &&
+  old.woreda.toLowerCase() === r.woreda.toLowerCase() &&
+  old.kebele.toLowerCase() === r.kebele.toLowerCase() &&
+  old.crop === r.crop &&
+  old.season === r.season &&
+  old.product === r.product
+);
+
+if (duplicate) {
+  alert("This demand record already exists!");
+  return;
+} 
       records.push(r);
 
       saveRecords();
