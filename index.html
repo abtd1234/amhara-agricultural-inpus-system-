@@ -328,6 +328,16 @@ footer{text-align:center;padding:20px;color:#66756b}
   <button onclick="backupRecords()">
     Download Backup / ቅጂ አውርድ
   </button>
+<label for="restoreFile">
+  Restore Backup / የቅጂ መረጃ መመለሻ
+</label>
+
+<input
+  type="file"
+  id="restoreFile"
+  accept=".json,application/json"
+  onchange="restoreRecords(event)"
+>
 </div> 
     <div class="cards">
 
@@ -593,6 +603,47 @@ function saveRecords() {
   URL.revokeObjectURL(url);
 
   alert("Backup downloaded successfully!");
+} 
+ function restoreRecords(event) {
+
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!confirm("This will replace all current records. Continue?")) {
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+
+    try {
+      const imported = JSON.parse(e.target.result);
+
+      if (!Array.isArray(imported)) {
+        throw new Error("Invalid backup file");
+      }
+
+      records = imported;
+
+      saveRecords();
+
+      updateDashboard();
+
+      renderRecords();
+
+      alert("Backup restored successfully!");
+
+    } catch (error) {
+      alert("Invalid backup file!");
+    }
+
+    event.target.value = "";
+  };
+
+  reader.readAsText(file);
 }   
     
  // 7. PAGE NAVIGATION
