@@ -592,9 +592,10 @@ function renderRecords() {
     return;
   }
 
-  const cards = filtered.map(r => `
-    <div class="card">
-      <h3>${escapeText(r.kebele)}</h3>
+ const cards = filtered.map((r, index) => ` 
+ <div class="card">
+ <h3>${String(index + 1).padStart(2, '0')}</h3>
+    <p>${escapeText(r.kebele)}</p>
       <p>Zone: ${escapeText(r.zone)}</p>
       <p>Woreda: ${escapeText(r.woreda)}</p>
       <p>Crop: ${escapeText(r.crop)}</p>
