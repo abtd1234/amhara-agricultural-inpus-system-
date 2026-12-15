@@ -548,12 +548,14 @@ function testLogin() {
 
 // 5. LOGOUT
 function logout() {
-
   localStorage.removeItem("loggedInUser");
   localStorage.removeItem("userRole");
+  localStorage.removeItem("assignedLocation");
+
+  alert("You have logged out successfully!");
 
   location.reload();
-}
+}    
 
 // 6. SAVE RECORDS
 function saveRecords() {
