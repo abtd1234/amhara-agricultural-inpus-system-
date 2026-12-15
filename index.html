@@ -977,7 +977,7 @@ function exportCSV() {
 }
 
 // 17. INITIALIZE APPLICATION
-window.addEventListener('DOMContentLoaded', function() {
+ window.addEventListener('DOMContentLoaded', function() {
 
   setupLogin();
 
@@ -987,9 +987,11 @@ window.addEventListener('DOMContentLoaded', function() {
 
   updateDashboard();
 
-  showPage('home');
+  if (localStorage.getItem("loggedInUser")) {
+    showPage('home');
+  }
 
-});  
+});   
 </script>
 </body>
 </html>
