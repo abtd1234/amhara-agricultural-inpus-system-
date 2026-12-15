@@ -486,26 +486,36 @@ function setupLogin() {
       const password =
         document.getElementById("password").value;
 
-  const role =
-  document.getElementById("userRole").value;    
+      const role =
+        document.getElementById("userRole").value;
+
+      const assignedLocation =
+        document.getElementById("assignedLocation").value.trim();
 
       const message =
         document.getElementById("loginMessage");
 
       if (username === "admin" && password === "1234") {
 
+        if (role !== "Regional Admin" && !assignedLocation) {
+          message.textContent = "Please enter your assigned location!";
+          message.style.color = "red";
+          return;
+        }
+
         localStorage.setItem("loggedInUser", username);
         localStorage.setItem("userRole", role);
+        localStorage.setItem("assignedLocation", assignedLocation);
 
         message.textContent = "";
 
         checkLogin();
 
-if (canAccessPage("home")) {
-  showPage("home");
-}
+        if (canAccessPage("home")) {
+          showPage("home");
+        }
 
-updateDashboard();
+        updateDashboard();
 
         alert("Login Successful!");
 
@@ -517,7 +527,7 @@ updateDashboard();
         message.style.color = "red";
       }
     });
-}
+}    
 
 // 4. LOGIN TEST
 function testLogin() {
