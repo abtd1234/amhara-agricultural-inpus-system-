@@ -446,12 +446,12 @@ try {
 }
 
 // USER ROLE PERMISSIONS
-const rolePermissions = {
+ const rolePermissions = {
   "Regional Admin": ["home", "demand", "records"],
   "Zone Officer": ["home", "demand", "records"],
   "Woreda Officer": ["home", "demand", "records"],
   "Kebele Officer": ["home", "demand", "records"]
-};           
+};   
 // 2. LOGIN CHECK
 function checkLogin() {
   const loggedIn = localStorage.getItem("loggedInUser");
@@ -536,9 +536,15 @@ function saveRecords() {
     JSON.stringify(records)
   );
 }
-
-// 7. PAGE NAVIGATION
+    
+ // 7. PAGE NAVIGATION
 function showPage(page) {
+
+  // Check user permission
+  if (!canAccessPage(page)) {
+    alert("Access Denied! You do not have permission.");
+    return;
+  }
 
   ['home', 'demand', 'records'].forEach(id => {
 
@@ -550,7 +556,7 @@ function showPage(page) {
   if (page === 'records') {
     renderRecords();
   }
-}
+}   
 
 // 8. DASHBOARD UPDATE
 
