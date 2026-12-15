@@ -706,24 +706,19 @@ function setRecordsView(view) {
 function getVisibleRecords() {
 
   const role = localStorage.getItem("userRole");
-  const username = localStorage.getItem("loggedInUser");
-
-  if (role === "Regional Admin") {
-    return records;
-  }
-
+  const assignedLocation =
+  localStorage.getItem("assignedLocation");
   if (role === "Zone Officer") {
-    return records.filter(r => r.zone === username);
-  }
+  return records.filter(r => r.zone === assignedLocation);
+}
 
-  if (role === "Woreda Officer") {
-    return records.filter(r => r.woreda === username);
-  }
+if (role === "Woreda Officer") {
+  return records.filter(r => r.woreda === assignedLocation);
+}
 
-  if (role === "Kebele Officer") {
-    return records.filter(r => r.kebele === username);
-  }
-
+if (role === "Kebele Officer") {
+  return records.filter(r => r.kebele === assignedLocation);
+}
   return [];
 }  
 function renderRecords() {
