@@ -568,8 +568,10 @@ function updateDashboard() {
       (sum, r) => sum + Number(r.quantity || 0), 0
     );
 
-  const products = new Set(
-    records.map(r => r.product)
+    const products = new Set(
+  records
+    .map(r => String(r.product || '').trim().toLowerCase())
+    .filter(p => p !== '')
   ).size;
 
   document.getElementById('total').textContent = total;
