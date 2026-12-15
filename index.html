@@ -660,10 +660,8 @@ function setupDemandForm() {
 
       e.preventDefault();
       
-const nextId = records.length + 1;
-
-const recordId = 'DEM-' +
-  String(nextId).padStart(3, '0');
+   const recordId = 'DEM-' +
+  Date.now().toString();
       const r = {
 
     id: recordId,  
