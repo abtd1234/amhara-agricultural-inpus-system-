@@ -224,6 +224,38 @@ footer{text-align:center;padding:20px;color:#66756b}
   border-radius: 12px;
   font-weight: bold;
 }  
+#recordList button {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 3px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#recordList button:hover {
+  opacity: 0.85;
+}
+
+#recordList button[onclick^="editRecord"] {
+  background: #1976d2;
+  color: white;
+}
+
+#recordList button[onclick^="deleteRecord"] {
+  background: #dc3545;
+  color: white;
+}
+
+#recordList button[onclick^="verifyRecord"] {
+  background: #198754;
+  color: white;
+}
+
+#recordList button[onclick^="rejectRecord"] {
+  background: #fd7e14;
+  color: white;
+}  
 </style>
 </head>
 <body>
