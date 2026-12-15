@@ -495,8 +495,12 @@ function setupLogin() {
         message.textContent = "";
 
         checkLogin();
-        showPage("home");
-        updateDashboard();
+
+if (canAccessPage("home")) {
+  showPage("home");
+}
+
+updateDashboard();
 
         alert("Login Successful!");
 
