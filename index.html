@@ -686,10 +686,14 @@ function setupDemandForm() {
       };
 
       if (
-        !r.zone || !r.woreda || !r.kebele ||
-        !r.crop ||
-        !Number.isFinite(r.area) || r.area <= 0 ||
-        !Number.isFinite(r.quantity) || r.quantity <= 0
+       !r.zone || !r.woreda || !r.kebele ||
+!r.crop || !r.season || !r.product || 
+        !Number.isFinite(r.area) ||
+r.area <= 0 ||
+r.area > 1000000 ||
+       !Number.isFinite(r.quantity) ||
+r.quantity <= 0 ||
+r.quantity > 100000000
       ) {
 
         alert('Please enter valid information.');
