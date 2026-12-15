@@ -703,24 +703,30 @@ function setRecordsView(view) {
 }
 
   // FILTER RECORDS BY USER ROLE
-function getVisibleRecords() {
+ function getVisibleRecords() {
 
   const role = localStorage.getItem("userRole");
   const assignedLocation =
-  localStorage.getItem("assignedLocation");
+    localStorage.getItem("assignedLocation");
+
+  if (role === "Regional Admin") {
+    return records;
+  }
+
   if (role === "Zone Officer") {
-  return records.filter(r => r.zone === assignedLocation);
-}
+    return records.filter(r => r.zone === assignedLocation);
+  }
 
-if (role === "Woreda Officer") {
-  return records.filter(r => r.woreda === assignedLocation);
-}
+  if (role === "Woreda Officer") {
+    return records.filter(r => r.woreda === assignedLocation);
+  }
 
-if (role === "Kebele Officer") {
-  return records.filter(r => r.kebele === assignedLocation);
-}
+  if (role === "Kebele Officer") {
+    return records.filter(r => r.kebele === assignedLocation);
+  }
+
   return [];
-}  
+}   
 function renderRecords() {
 
   const el = document.getElementById('recordList');
