@@ -459,6 +459,13 @@ function checkLogin() {
   document.getElementById("loginScreen").style.display =
     loggedIn ? "none" : "flex";
 }
+// PAGE ACCESS CONTROL
+function canAccessPage(page) {
+  const role = localStorage.getItem("userRole");
+  const allowedPages = rolePermissions[role] || [];
+
+  return allowedPages.includes(page);
+}    
 
 // 3. LOGIN SYSTEM
 function setupLogin() {
