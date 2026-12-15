@@ -664,7 +664,11 @@ function renderRecords() {
       <p>Area: ${Number(r.area).toFixed(2)} ha</p>
       <p>Product: ${escapeText(r.product)}</p>
       <p>Quantity: ${Number(r.quantity)} kg</p>
-      <p>Status: <b>${escapeText(r.status || 'Pending')}</b></p>
+      <p>Status:
+  <span class="status-${String(r.status || 'Pending').toLowerCase()}">
+    ${escapeText(r.status || 'Pending')}
+  </span>
+</p>
 
       <button onclick="editRecord('${r.id}')">Edit</button>
       <button onclick="deleteRecord('${r.id}')">Delete</button>
@@ -683,8 +687,12 @@ function renderRecords() {
       <td>${Number(r.area).toFixed(2)}</td>
       <td>${escapeText(r.product)}</td>
       <td>${Number(r.quantity)}</td>
-      <td>${escapeText(r.status || 'Pending')}</td>
-      <td>
+    <td>
+  <span class="status-${String(r.status || 'Pending').toLowerCase()}">
+    ${escapeText(r.status || 'Pending')}
+  </span>
+</td>  
+        <td>
         <button onclick="editRecord('${r.id}')">Edit</button>
         <button onclick="deleteRecord('${r.id}')">Delete</button>
         <button onclick="verifyRecord('${r.id}')">Verify</button>
