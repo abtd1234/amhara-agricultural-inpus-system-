@@ -328,6 +328,9 @@ footer{text-align:center;padding:20px;color:#66756b}
   <button onclick="backupRecords()">
     Download Backup / ቅጂ አውርድ
   </button>
+  <button onclick="exportRecords()">
+  Export to Excel / CSV
+</button>
 <label for="restoreFile">
   Restore Backup / የቅጂ መረጃ መመለሻ
 </label>
@@ -644,6 +647,50 @@ function saveRecords() {
   };
 
   reader.readAsText(file);
+}  
+ function exportRecords() {
+
+  const data = getVisibleRecords();
+
+  if (data.length === 0) {
+    alert("No records available to export!");
+    return;
+  }
+
+  const headers = [
+    "ID", "Zone", "Woreda", "Kebele",
+    "Crop", "Season", "Area (ha)",
+    "Product", "Quantity", "Status"
+  ];
+
+  const rows = data.map(r => [
+    r.id, r.zone, r.woreda, r.kebele,
+    r.crop, r.season, r.area,
+    r.product, r.quantity, r.status
+  ]);
+
+  const csv = [headers, ...rows]
+    .map(row =>
+      row.map(value =>
+        '"' + String(value ?? "").replace(/"/g, '""') + '"'
+      ).join(",")
+    ).join("\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    { type: "text/csv;charset=utf-8;" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "amhara-demand-records.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+  alert("CSV exported successfully!");
 }   
     
  // 7. PAGE NAVIGATION
