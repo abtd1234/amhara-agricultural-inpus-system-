@@ -569,6 +569,10 @@ function saveRecords() {
  // 7. PAGE NAVIGATION
 function showPage(page) {
 
+  if (!localStorage.getItem("loggedInUser")) {
+  checkLogin();
+  return;
+}
   // Check user permission
   if (!canAccessPage(page)) {
     alert("Access Denied! You do not have permission.");
