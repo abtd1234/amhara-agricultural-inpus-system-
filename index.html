@@ -592,10 +592,10 @@ function renderRecords() {
     return;
   }
 
- const cards = filtered.map((r, index) => ` 
- <div class="card">
- <h3>${String(index + 1).padStart(2, '0')}</h3>
-    <p>${escapeText(r.kebele)}</p>
+  const cards = filtered.map((r, index) => `
+    <div class="card">
+      <h3>Record No: ${String(index + 1).padStart(2, '0')}</h3>
+      <p>Kebele: ${escapeText(r.kebele)}</p>
       <p>Zone: ${escapeText(r.zone)}</p>
       <p>Woreda: ${escapeText(r.woreda)}</p>
       <p>Crop: ${escapeText(r.crop)}</p>
@@ -613,9 +613,8 @@ function renderRecords() {
 
   const tableRows = filtered.map((r, index) => `
     <tr>
-     <tr>
-  <td>${String(index + 1).padStart(2, '0')}</td>
-  <td>${escapeText(r.zone)}</td> 
+      <td>${String(index + 1).padStart(2, '0')}</td>
+      <td>${escapeText(r.zone)}</td>
       <td>${escapeText(r.woreda)}</td>
       <td>${escapeText(r.kebele)}</td>
       <td>${escapeText(r.crop)}</td>
@@ -650,7 +649,7 @@ function renderRecords() {
         <table style="width:100%;border-collapse:collapse;min-width:850px">
           <thead>
             <tr>
-           <th>No.</th> 
+              <th>No.</th>
               <th>Zone</th>
               <th>Woreda</th>
               <th>Kebele</th>
@@ -667,8 +666,7 @@ function renderRecords() {
       </div>
     ` : ''}
   `;
-}   
-
+}
 // 11. EDIT RECORD
 function editRecord(id) {
 
