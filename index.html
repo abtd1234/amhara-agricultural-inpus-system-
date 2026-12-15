@@ -162,6 +162,45 @@ footer{text-align:center;padding:20px;color:#66756b}
     grid-template-columns: repeat(2, 1fr);
   }
 }  
+ /* TABLE DESIGN */
+
+#recordList table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  background: white;
+}
+
+#recordList th {
+  background: #176b45;
+  color: white;
+  padding: 13px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#recordList td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#recordList tbody tr:nth-child(even) {
+  background: #f1f7f3;
+}
+
+#recordList tbody tr:hover {
+  background: #e1f0e6;
+}
+
+#recordList td button {
+  margin: 3px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+} 
 </style>
 </head>
 <body>
