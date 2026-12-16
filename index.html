@@ -1081,75 +1081,7 @@ function backupRecords() {
 
   alert("CSV exported successfully!");
 }
- function updateReports() {
 
-  // Demand by Zone
-  const zoneTotals = {};
-
-  records.forEach(record => {
-    const zone = record.zone || 'Unknown';
-
-    zoneTotals[zone] =
-      (zoneTotals[zone] || 0) +
-      Number(record.quantity || 0);
-  });
-
-  let zoneHTML = `
-    <table border="1" cellpadding="8" cellspacing="0">
-      <tr>
-        <th>Zone / ዞን</th>
-        <th>Demand (kg) / ፍላጎት</th>
-      </tr>
-  `;
-
-  Object.entries(zoneTotals).forEach(([zone, quantity]) => {
-    zoneHTML += `
-      <tr>
-        <td>${zone}</td>
-        <td>${quantity.toFixed(2)}</td>
-      </tr>
-    `;
-  });
-
-  zoneHTML += '</table>';
-
-  document.getElementById('demandByZone').innerHTML =
-    Object.keys(zoneTotals).length ? zoneHTML : 'No report data yet.';
-
-
-  // Demand by Crop
-  const cropTotals = {};
-
-  records.forEach(record => {
-    const crop = record.crop || 'Unknown';
-
-    cropTotals[crop] =
-      (cropTotals[crop] || 0) +
-      Number(record.quantity || 0);
-  });
-
-  let cropHTML = `
-    <table border="1" cellpadding="8" cellspacing="0">
-      <tr>
-        <th>Crop / ሰብል</th>
-        <th>Demand (kg) / ፍላጎት</th>
-      </tr>
-  `;
-
-  Object.entries(cropTotals).forEach(([crop, quantity]) => {
-    cropHTML += `
-      <tr>
-        <td>${crop}</td>
-        <td>${quantity.toFixed(2)}</td>
-      </tr>
-    `;
-  });
-
-  cropHTML += '</table>';
-
-  document.getElementById('demandByCrop').innerHTML =
-    Object.keys(cropTotals).length ? cropHTML : 'No report data yet.';
-}   
     
  // 7. PAGE NAVIGATION.
     function showPage(page) {
