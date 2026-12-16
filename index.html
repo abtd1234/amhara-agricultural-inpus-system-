@@ -485,6 +485,9 @@ onclick="toggleLoginPassword()">
 <button onclick="showPage('home')">Dashboard</button>
 <button onclick="showPage('demand')">Demand Registration</button>
 <button onclick="showPage('records')">Records</button>
+  <button onclick="showPage('settings')">
+  Settings / ቅንብሮች
+</button>
 <button onclick="logout()">Logout / ውጣ</button>  
 <button onclick="showPage('reports')">
   Reports / ሪፖርቶች
@@ -763,6 +766,44 @@ Show / Hide Password
   Restore Backup
 </button> 
    </div> 
+</section>
+  <section id="settings" class="hidden">
+
+  <h2>System Settings / የሲስተም ቅንብሮች</h2>
+
+  <div class="panel">
+
+    <h3>General Settings / አጠቃላይ ቅንብሮች</h3>
+
+    <label>System Name</label>
+    <input id="systemName"
+      value="Amhara Agricultural Input Management System">
+
+    <label>Region Name</label>
+    <input id="regionName" value="Amhara Region">
+
+    <label>Organization</label>
+    <input id="organization" value="Ethiopian Agriculture">
+
+    <label>Language / ቋንቋ</label>
+    <select id="systemLanguage">
+      <option value="English">English</option>
+      <option value="Amharic">አማርኛ</option>
+    </select>
+
+    <label>Current Agricultural Season</label>
+    <select id="agriculturalSeason">
+      <option value="Meher">Meher / መኸር</option>
+      <option value="Belg">Belg / በልግ</option>
+    </select>
+
+    <button type="button" onclick="saveSettings()">
+      Save Settings / ቅንብሮችን አስቀምጥ
+    </button>
+
+    <p id="settingsMessage"></p>
+
+  </div>
 </section>
 </main>
 <footer>Amhara Agricultural Input Management — Prototype</footer>
@@ -1882,6 +1923,53 @@ setupUserForm();
   alert("Excel-compatible report exported successfully!");
 }
    
-</script>
+function saveSettings() {
+
+  const settings = {
+    systemName: document.getElementById("systemName").value,
+    regionName: document.getElementById("regionName").value,
+    organization: document.getElementById("organization").value,
+    language: document.getElementById("systemLanguage").value,
+    season: document.getElementById("agriculturalSeason").value
+  };
+
+  localStorage.setItem(
+    "amharaSettings",
+    JSON.stringify(settings)
+  );
+
+  document.getElementById("settingsMessage").textContent =
+    "Settings saved successfully!";
+
+}
+ function loadSettings() {
+
+  const saved = localStorage.getItem("amharaSettings");
+
+  if (!saved) return;
+
+  const settings = JSON.parse(saved);
+
+  document.getElementById("systemName").value =
+    settings.systemName || "";
+
+  document.getElementById("regionName").value =
+    settings.regionName || "";
+
+  document.getElementById("organization").value =
+    settings.organization || "";
+
+  document.getElementById("systemLanguage").value =
+    settings.language || "English";
+
+  document.getElementById("agriculturalSeason").value =
+    settings.season || "Meher";
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  loadSettings();
+});
+   
+  </script>
 </body>
 </html>
