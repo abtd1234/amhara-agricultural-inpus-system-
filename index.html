@@ -523,6 +523,9 @@ footer{text-align:center;padding:20px;color:#66756b}
   </form>
 
   <div id="userMessage"></div>
+ <h3>Registered Users / የተመዘገቡ ተጠቃሚዎች</h3>
+
+<div id="userList"></div> 
 
 </section>  
   <section id="records" class="hidden">
@@ -883,13 +886,36 @@ function setupUserForm() {
     });
 
     localStorage.setItem("amharaUsers", JSON.stringify(users));
-
+    
+    renderUsers();
     document.getElementById("userMessage").textContent =
       "User created successfully!";
 
     form.reset();
   });
-}    
+}   
+ // DISPLAY USERS LIST
+function renderUsers() {
+
+  const list = document.getElementById("userList");
+
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  users.forEach(function(user) {
+
+    const item = document.createElement("p");
+
+    item.textContent =
+      user.username + " - " +
+      user.role + " - " +
+      user.assignedLocation;
+
+    list.appendChild(item);
+
+  });
+}   
 // 8. DASHBOARD UPDATE
 
 function updateDashboard() {
