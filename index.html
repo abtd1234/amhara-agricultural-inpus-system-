@@ -587,7 +587,7 @@ function canAccessPage(page) {
 }    
 
 // 3. LOGIN SYSTEM
-function setupLogin() {
+   function setupLogin() {
 
   document.getElementById("loginForm")
     .addEventListener("submit", function(event) {
@@ -609,39 +609,53 @@ function setupLogin() {
       const message =
         document.getElementById("loginMessage");
 
-      if (username === "admin" && password === "1234") {
+      const savedUsers =
+        JSON.parse(localStorage.getItem("amharaUsers")) || [];
 
-        if (role !== "Regional Admin" && !assignedLocation) {
-          message.textContent = "Please enter your assigned location!";
+      const newUser = savedUsers.find(u =>
+        u.username === username &&
+        u.password === password &&
+        u.role === role
+      );
+
+      if (username === "admin" && password === "1234" &&
+          role === "Regional Admin") {
+
+        localStorage.setItem("loggedInUser", username);
+        localStorage.setItem("userRole", role);
+        localStorage.setItem("assignedLocation", "");
+
+      } else if (newUser) {
+
+        if (newUser.role !== "Regional Admin" &&
+            newUser.assignedLocation !== assignedLocation) {
+
+          message.textContent = "Incorrect assigned location!";
           message.style.color = "red";
           return;
         }
 
         localStorage.setItem("loggedInUser", username);
-        localStorage.setItem("userRole", role);
-        localStorage.setItem("assignedLocation", assignedLocation);
-
-        message.textContent = "";
-
-        checkLogin();
-
-        if (canAccessPage("home")) {
-          showPage("home");
-        }
-
-        updateDashboard();
-
-        alert("Login Successful!");
+        localStorage.setItem("userRole", newUser.role);
+        localStorage.setItem("assignedLocation", newUser.assignedLocation);
 
       } else {
 
-        message.textContent =
-          "Invalid username or password!";
-
+        message.textContent = "Invalid username or password!";
         message.style.color = "red";
+        return;
       }
+
+      message.textContent = "";
+
+      checkLogin();
+      showPage("home");
+      updateDashboard();
+
+      alert("Login Successful!");
+
     });
-}    
+} 
 
 // 4. LOGIN TEST
 function testLogin() {
