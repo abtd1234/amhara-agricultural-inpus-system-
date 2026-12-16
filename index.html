@@ -732,10 +732,21 @@ function checkLogin() {
   document.getElementById("loginScreen").style.display =
     loggedIn ? "none" : "flex";
 }
-// PAGE ACCESS CONTROL
+// CHECK USER PAGE PERMISSION
 function canAccessPage(page) {
-  const role = localStorage.getItem("userRole");
-  const allowedPages = rolePermissions[role] || [];
+
+  const loggedInUser =
+    localStorage.getItem("loggedInUser");
+
+  const role =
+    localStorage.getItem("userRole");
+
+  if (!loggedInUser || !role) {
+    return false;
+  }
+
+  const allowedPages =
+    rolePermissions[role] || [];
 
   return allowedPages.includes(page);
 }    
