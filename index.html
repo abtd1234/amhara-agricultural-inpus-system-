@@ -697,7 +697,22 @@ Show / Hide Password
  <button type="button" onclick="backupRecords()">
   Backup Records
 </button> 
-</div>
+  <br>
+
+<label for="restoreFile">
+  Restore Records / መረጃ መመለስ
+</label>
+
+<input
+  type="file"
+  id="restoreFile"
+  accept=".json,application/json"
+>
+
+<button type="button" onclick="restoreRecords()">
+  Restore Backup
+</button> 
+   </div> 
 </section>
 </main>
 <footer>Amhara Agricultural Input Management — Prototype</footer>
@@ -867,7 +882,53 @@ function backupRecords() {
     record.quantity,
     record.status
   ]);
+function restoreRecords() {
 
+  const fileInput = document.getElementById("restoreFile");
+  const file = fileInput.files[0];
+
+  if (!file) {
+    alert("Please select a backup JSON file!");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+
+    try {
+      const importedRecords = JSON.parse(event.target.result);
+
+      if (!Array.isArray(importedRecords)) {
+        alert("Invalid backup file!");
+        return;
+      }
+
+      if (!confirm("Restore records? Current records will be replaced.")) {
+        return;
+      }
+
+      records = importedRecords;
+
+      localStorage.setItem(
+        "amharaRecords",
+        JSON.stringify(records)
+      );
+
+      renderRecords();
+      updateDashboard();
+
+      alert("Records restored successfully!");
+
+    } catch (error) {
+      alert("Could not read backup file!");
+    }
+
+  };
+
+  reader.readAsText(file);
+}
+  
   function escapeHTML(value) {
     return String(value ?? "")
       .replace(/&/g, "&amp;")
