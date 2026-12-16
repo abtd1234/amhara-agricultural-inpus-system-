@@ -757,20 +757,20 @@ function updateReports() {
     data.filter(r => r.status === "Rejected").length;
 }    
     
- // 7. PAGE NAVIGATION
-function showPage(page) {
+ // 7. PAGE NAVIGATION.
+    function showPage(page) {
 
   if (!localStorage.getItem("loggedInUser")) {
-  checkLogin();
-  return;
-}
-  // Check user permission
+    checkLogin();
+    return;
+  }
+
   if (!canAccessPage(page)) {
     alert("Access Denied! You do not have permission.");
     return;
   }
 
-  ['home', 'demand', 'records', 'reports'.forEach(id => {
+  ['home', 'demand', 'records', 'reports'].forEach(id => {
 
     document.getElementById(id)
       .classList.toggle('hidden', id !== page);
@@ -780,7 +780,11 @@ function showPage(page) {
   if (page === 'records') {
     renderRecords();
   }
-}   
+
+  if (page === 'reports') {
+    updateReports();
+  }
+}
 
 // 8. DASHBOARD UPDATE
 
