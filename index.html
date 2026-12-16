@@ -1817,7 +1817,7 @@ setupUserForm();
     localStorage.getItem("amharaRecords") || "[]"
   );
 
-  if (records.length === 0) {
+  if (!records.length) {
     alert("No records available!");
     return;
   }
@@ -1828,9 +1828,9 @@ setupUserForm();
     "Kebele",
     "Crop",
     "Season",
-    "Area",
+    "Area (ha)",
     "Product",
-    "Quantity",
+    "Quantity (kg)",
     "Status"
   ];
 
@@ -1851,22 +1851,28 @@ setupUserForm();
       row.map(value =>
         `"${String(value ?? "").replace(/"/g, '""')}"`
       ).join(",")
-    ).join("\n");
+    ).join("\r\n");
 
   const blob = new Blob(
     ["\uFEFF" + csv],
     { type: "text/csv;charset=utf-8;" }
   );
 
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
 
-  link.href = URL.createObjectURL(blob);
-  link.download = "Amhara_Demand_Records.csv";
+  link.href = url;
+  link.download = "Amhara_Agricultural_Demand_Report.csv";
 
+  document.body.appendChild(link);
   link.click();
+  document.body.removeChild(link);
 
-  URL.revokeObjectURL(link.href);
-}   
+  URL.revokeObjectURL(url);
+
+  alert("Excel-compatible report exported successfully!");
+}
+   
 </script>
 </body>
 </html>
