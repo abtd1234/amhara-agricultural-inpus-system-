@@ -546,6 +546,10 @@ onclick="toggleLoginPassword()">
       Total Area (ha)
       <div class="number" id="area">0</div>
     </div>
+     <div class="card">
+  Total Quantity (kg)
+  <div class="number" id="totalQuantity">0</div>
+</div> 
 
     <div class="card">
       Fertilizer Demand (kg)
@@ -1342,6 +1346,9 @@ function updateDashboard() {
   const area = records.reduce(
     (sum, r) => sum + Number(r.area || 0), 0
   );
+  const totalQuantity = records.reduce(
+  (sum, r) => sum + Number(r.quantity || 0), 0
+);
 
   const seedDemand = records
     .filter(r => /seed|ዘር/i.test(r.product || ''))
@@ -1371,6 +1378,8 @@ function updateDashboard() {
 
   document.getElementById('area').textContent =
     area.toFixed(2);
+  document.getElementById('totalQuantity').textContent =
+  totalQuantity.toFixed(2);
 
   document.getElementById('fertilizer').textContent =
     fertilizerDemand.toFixed(2);
