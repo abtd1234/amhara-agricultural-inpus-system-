@@ -1810,7 +1810,63 @@ setupUserForm();
 }); 
   function printReports() {
   window.print();
-}  
+} 
+ function exportToExcel() {
+
+  const records = JSON.parse(
+    localStorage.getItem("amharaRecords") || "[]"
+  );
+
+  if (records.length === 0) {
+    alert("No records available!");
+    return;
+  }
+
+  const headers = [
+    "Zone",
+    "Woreda",
+    "Kebele",
+    "Crop",
+    "Season",
+    "Area",
+    "Product",
+    "Quantity",
+    "Status"
+  ];
+
+  const rows = records.map(record => [
+    record.zone,
+    record.woreda,
+    record.kebele,
+    record.crop,
+    record.season,
+    record.area,
+    record.product,
+    record.quantity,
+    record.status
+  ]);
+
+  const csv = [headers, ...rows]
+    .map(row =>
+      row.map(value =>
+        `"${String(value ?? "").replace(/"/g, '""')}"`
+      ).join(",")
+    ).join("\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    { type: "text/csv;charset=utf-8;" }
+  );
+
+  const link = document.createElement("a");
+
+  link.href = URL.createObjectURL(blob);
+  link.download = "Amhara_Demand_Records.csv";
+
+  link.click();
+
+  URL.revokeObjectURL(link.href);
+}   
 </script>
 </body>
 </html>
