@@ -894,7 +894,7 @@ function setupUserForm() {
     form.reset();
   });
 }   
- // DISPLAY USERS LIST
+  // DISPLAY USERS LIST
 function renderUsers() {
 
   const list = document.getElementById("userList");
@@ -903,19 +903,25 @@ function renderUsers() {
 
   list.innerHTML = "";
 
-  users.forEach(function(user) {
+  users.forEach(function(user, index) {
 
-    const item = document.createElement("p");
+    const item = document.createElement("div");
 
-    item.textContent =
-      user.username + " - " +
-      user.role + " - " +
-      user.assignedLocation;
+    item.style.padding = "10px";
+    item.style.margin = "8px 0";
+    item.style.border = "1px solid #ccc";
+    item.style.borderRadius = "6px";
+
+    item.innerHTML = `
+      <strong>${user.username}</strong><br>
+      Role: ${user.role}<br>
+      Location: ${user.assignedLocation || "None"}
+    `;
 
     list.appendChild(item);
 
   });
-}   
+}  
 // 8. DASHBOARD UPDATE
 
 function updateDashboard() {
