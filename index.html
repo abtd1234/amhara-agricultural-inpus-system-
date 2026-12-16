@@ -918,6 +918,82 @@ function renderUsers() {
       Location: ${user.assignedLocation || "None"}
     `;
 
+   const editBtn = document.createElement("button");
+
+editBtn.textContent = "Edit";
+
+editBtn.onclick = function() {
+  const newRole = prompt("Enter new role:", user.role);
+
+  if (!newRole) return;
+
+  const validRoles = [
+    "Regional Admin",
+    "Zone Officer",
+    "Woreda Officer",
+    "Kebele Officer"
+  ];
+
+  if (!validRoles.includes(newRole)) {
+    alert("Invalid role!");
+    return;
+  }
+
+  const newLocation = prompt(
+    "Enter new assigned location:",
+    user.assignedLocation || ""
+  );
+
+  if (newRole !== "Regional Admin" && !newLocation) {
+    alert("Assigned location is required!");
+    return;
+  }
+
+  users[index].role = newRole;
+  users[index].assignedLocation =
+    newRole === "Regional Admin" ? "" : newLocation.trim();
+
+  localStorage.setItem("amharaUsers", JSON.stringify(users));
+
+  renderUsers();
+
+  alert("User updated successfully!");
+};
+
+item.appendChild(editBtn); 
+  const deleteBtn = document.createElement("button");
+
+deleteBtn.textContent = "Delete";
+
+deleteBtn.style.background = "red";
+deleteBtn.style.color = "white";
+
+deleteBtn.onclick = function() {
+
+  if (user.username === "admin") {
+    alert("Main Admin cannot be deleted!");
+    return;
+  }
+
+  const confirmDelete = confirm(
+    "Are you sure you want to delete " + user.username + "?"
+  );
+
+  if (!confirmDelete) return;
+
+  users.splice(index, 1);
+
+  localStorage.setItem(
+    "amharaUsers",
+    JSON.stringify(users)
+  );
+
+  renderUsers();
+
+  alert("User deleted successfully!");
+};
+
+item.appendChild(deleteBtn);  
     list.appendChild(item);
 
   });
