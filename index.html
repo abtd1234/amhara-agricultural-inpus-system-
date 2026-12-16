@@ -857,7 +857,19 @@ function togglePassword() {
 
   password.type =
     password.type === "password" ? "text" : "password";
-}    
+}  
+ function toggleLoginPassword() {
+
+  const password =
+    document.getElementById("password");
+
+  if (password.type === "password") {
+    password.type = "text";
+  } else {
+    password.type = "password";
+  }
+
+}   
 
 // USER MANAGEMENT
 let users = JSON.parse(localStorage.getItem("amharaUsers")) || [];
