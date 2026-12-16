@@ -867,6 +867,10 @@ function setupUserForm() {
       alert("Please complete all required fields.");
       return;
     }
+    if (password.length < 8) {
+  alert("Password must be at least 8 characters!");
+  return;
+}
 
     if (role !== "Regional Admin" && !location) {
       alert("Please enter assigned location.");
