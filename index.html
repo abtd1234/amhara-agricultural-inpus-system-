@@ -1081,28 +1081,75 @@ function backupRecords() {
 
   alert("CSV exported successfully!");
 }
-function updateReports() {
+ function updateReports() {
 
-  const data = getVisibleRecords();
+  // Demand by Zone
+  const zoneTotals = {};
 
-  document.getElementById("reportTotal").textContent =
-    data.length;
+  records.forEach(record => {
+    const zone = record.zone || 'Unknown';
 
-  document.getElementById("reportArea").textContent =
-    data.reduce((sum, r) => sum + Number(r.area || 0), 0).toFixed(2);
+    zoneTotals[zone] =
+      (zoneTotals[zone] || 0) +
+      Number(record.quantity || 0);
+  });
 
-  document.getElementById("reportQuantity").textContent =
-    data.reduce((sum, r) => sum + Number(r.quantity || 0), 0);
+  let zoneHTML = `
+    <table border="1" cellpadding="8" cellspacing="0">
+      <tr>
+        <th>Zone / ዞን</th>
+        <th>Demand (kg) / ፍላጎት</th>
+      </tr>
+  `;
 
-  document.getElementById("reportPending").textContent =
-    data.filter(r => r.status === "Pending").length;
+  Object.entries(zoneTotals).forEach(([zone, quantity]) => {
+    zoneHTML += `
+      <tr>
+        <td>${zone}</td>
+        <td>${quantity.toFixed(2)}</td>
+      </tr>
+    `;
+  });
 
-  document.getElementById("reportVerified").textContent =
-    data.filter(r => r.status === "Verified").length;
+  zoneHTML += '</table>';
 
-  document.getElementById("reportRejected").textContent =
-    data.filter(r => r.status === "Rejected").length;
-}    
+  document.getElementById('demandByZone').innerHTML =
+    Object.keys(zoneTotals).length ? zoneHTML : 'No report data yet.';
+
+
+  // Demand by Crop
+  const cropTotals = {};
+
+  records.forEach(record => {
+    const crop = record.crop || 'Unknown';
+
+    cropTotals[crop] =
+      (cropTotals[crop] || 0) +
+      Number(record.quantity || 0);
+  });
+
+  let cropHTML = `
+    <table border="1" cellpadding="8" cellspacing="0">
+      <tr>
+        <th>Crop / ሰብል</th>
+        <th>Demand (kg) / ፍላጎት</th>
+      </tr>
+  `;
+
+  Object.entries(cropTotals).forEach(([crop, quantity]) => {
+    cropHTML += `
+      <tr>
+        <td>${crop}</td>
+        <td>${quantity.toFixed(2)}</td>
+      </tr>
+    `;
+  });
+
+  cropHTML += '</table>';
+
+  document.getElementById('demandByCrop').innerHTML =
+    Object.keys(cropTotals).length ? cropHTML : 'No report data yet.';
+}   
     
  // 7. PAGE NAVIGATION.
     function showPage(page) {
