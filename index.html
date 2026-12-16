@@ -882,52 +882,53 @@ function backupRecords() {
     record.quantity,
     record.status
   ]);
-function restoreRecords() {
+ function restoreRecords() {
 
   const fileInput = document.getElementById("restoreFile");
   const file = fileInput.files[0];
 
   if (!file) {
-    alert("Please select a backup JSON file!");
+    alert("Please select a JSON backup file!");
     return;
   }
 
   const reader = new FileReader();
 
   reader.onload = function(event) {
-
     try {
       const importedRecords = JSON.parse(event.target.result);
 
       if (!Array.isArray(importedRecords)) {
-        alert("Invalid backup file!");
-        return;
+        throw new Error("Backup file must contain a records array.");
       }
 
-      if (!confirm("Restore records? Current records will be replaced.")) {
+      if (!confirm("Restore backup? Current records will be replaced.")) {
         return;
       }
-
-      records = importedRecords;
 
       localStorage.setItem(
         "amharaRecords",
-        JSON.stringify(records)
+        JSON.stringify(importedRecords)
       );
+
+      records = importedRecords;
 
       renderRecords();
       updateDashboard();
 
-      alert("Records restored successfully!");
+      alert("SUCCESS: Records restored successfully!");
 
     } catch (error) {
-      alert("Could not read backup file!");
+      alert("RESTORE ERROR: " + error.message);
     }
+  };
 
+  reader.onerror = function() {
+    alert("Could not read the selected file.");
   };
 
   reader.readAsText(file);
-}
+} 
   
   function escapeHTML(value) {
     return String(value ?? "")
