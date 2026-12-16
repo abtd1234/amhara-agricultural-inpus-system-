@@ -868,6 +868,25 @@ function saveRecords() {
 
   alert("Backup downloaded successfully!");
 } 
+ function backupRecords() {
+  const data = JSON.stringify(records, null, 2);
+
+  const blob = new Blob([data], {
+    type: "application/json"
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "amhara-records-backup.json";
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  URL.revokeObjectURL(url);
+}   
  function restoreRecords(event) {
 
   const file = event.target.files[0];
