@@ -318,6 +318,10 @@ footer{text-align:center;padding:20px;color:#66756b}
 <button onclick="showPage('reports')">
   Reports / ሪፖርቶች
 </button>
+
+<button onclick="showPage('users')">
+  User Management / ተጠቃሚዎች
+</button>  
 </nav>
 </header>
 
@@ -488,6 +492,39 @@ footer{text-align:center;padding:20px;color:#66756b}
   </div>
 
 </section>
+<!-- USER MANAGEMENT -->
+<section id="users" class="hidden">
+
+  <h2>User Management / የተጠቃሚ አስተዳደር</h2>
+
+  <form id="userForm">
+
+    <label>Username</label>
+    <input type="text" id="newUsername" required>
+
+    <label>Password</label>
+    <input type="password" id="newPassword" required>
+
+    <label>User Role</label>
+    <select id="newRole" required>
+      <option value="">Select Role</option>
+      <option>Regional Admin</option>
+      <option>Zone Officer</option>
+      <option>Woreda Officer</option>
+      <option>Kebele Officer</option>
+    </select>
+
+    <label>Assigned Location</label>
+    <input type="text" id="newLocation"
+      placeholder="Zone / Woreda / Kebele">
+
+    <button type="submit">Create User</button>
+
+  </form>
+
+  <div id="userMessage"></div>
+
+</section>  
   <section id="records" class="hidden">
 <h2>Demand Records / የተመዘገቡ መረጃዎች</h2>
 <div class="panel">
@@ -529,7 +566,7 @@ try {
 
  // USER ROLE PERMISSIONS
     const rolePermissions = {
-  "Regional Admin": ["home", "demand", "records", "reports"],
+  "Regional Admin": ["home", "demand", "records", "reports", "users"],
   "Zone Officer": ["home", "demand", "records", "reports"],
   "Woreda Officer": ["home", "demand", "records", "reports"],
   "Kebele Officer": ["home", "demand", "records", "reports"]
@@ -773,7 +810,7 @@ function updateReports() {
     return;
   }
 
-  ['home', 'demand', 'records', 'reports'].forEach(id => {
+  ['home', 'demand', 'records', 'reports', 'users'].forEach(id => { 
 
     document.getElementById(id)
       .classList.toggle('hidden', id !== page);
@@ -789,6 +826,56 @@ function updateReports() {
   }
 }
 
+// USER MANAGEMENT
+let users = JSON.parse(localStorage.getItem("amharaUsers")) || [];
+
+function setupUserForm() {
+
+  const form = document.getElementById("userForm");
+
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    if (localStorage.getItem("userRole") !== "Regional Admin") {
+      alert("Only Regional Admin can create users.");
+      return;
+    }
+
+    const username = document.getElementById("newUsername").value.trim();
+    const password = document.getElementById("newPassword").value;
+    const role = document.getElementById("newRole").value;
+    const location = document.getElementById("newLocation").value.trim();
+
+    if (!username || !password || !role) {
+      alert("Please complete all required fields.");
+      return;
+    }
+
+    if (role !== "Regional Admin" && !location) {
+      alert("Please enter assigned location.");
+      return;
+    }
+
+    if (users.some(u => u.username === username)) {
+      alert("Username already exists!");
+      return;
+    }
+
+    users.push({
+      username: username,
+      password: password,
+      role: role,
+      assignedLocation: location
+    });
+
+    localStorage.setItem("amharaUsers", JSON.stringify(users));
+
+    document.getElementById("userMessage").textContent =
+      "User created successfully!";
+
+    form.reset();
+  });
+}    
 // 8. DASHBOARD UPDATE
 
 function updateDashboard() {
@@ -1223,7 +1310,8 @@ function exportCSV() {
   checkLogin();
 
   updateDashboard();
-
+setupUserForm();
+   
   if (localStorage.getItem("loggedInUser")) {
     showPage('home');
   }
