@@ -1371,7 +1371,51 @@ function updateDashboard() {
 
   document.getElementById('products').textContent =
     products;
+  updateReports();
 }
+  function updateReports() {
+
+  // Demand grouped by Zone
+  const zoneTotals = {};
+
+  records.forEach(record => {
+    const zone = record.zone || 'Unknown';
+
+    zoneTotals[zone] =
+      (zoneTotals[zone] || 0) +
+      Number(record.quantity || 0);
+  });
+
+  const zoneHTML = Object.entries(zoneTotals)
+    .map(([zone, quantity]) =>
+      `<p><strong>${zone}:</strong> ${quantity.toFixed(2)} kg</p>`
+    )
+    .join('');
+
+  document.getElementById('demandByZone').innerHTML =
+    zoneHTML || 'No report data yet.';
+
+
+  // Demand grouped by Crop
+  const cropTotals = {};
+
+  records.forEach(record => {
+    const crop = record.crop || 'Unknown';
+
+    cropTotals[crop] =
+      (cropTotals[crop] || 0) +
+      Number(record.quantity || 0);
+  });
+
+  const cropHTML = Object.entries(cropTotals)
+    .map(([crop, quantity]) =>
+      `<p><strong>${crop}:</strong> ${quantity.toFixed(2)} kg</p>`
+    )
+    .join('');
+
+  document.getElementById('demandByCrop').innerHTML =
+    cropHTML || 'No report data yet.';
+}  
 
 // 9. DEMAND REGISTRATION
 function setupDemandForm() {
