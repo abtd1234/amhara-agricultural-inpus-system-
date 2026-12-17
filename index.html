@@ -490,7 +490,10 @@ onclick="toggleLoginPassword()">
 </button>
  <button onclick="showPage('audit')">
   Audit Log / የእንቅስቃሴ መዝገብ
-</button>    
+</button>   
+  <button type="button" onclick="testAuditLog()">
+  Test Audit Log
+</button>
 <button onclick="logout()">Logout / ውጣ</button>  
 <button onclick="showPage('reports')">
   Reports / ሪፖርቶች
@@ -2062,6 +2065,10 @@ function saveSettings() {
     JSON.stringify(logs)
   );
 }
+ function testAuditLog() {
+  addAuditLog("TEST: Audit Log is working");
+  renderAuditLog();
+}   
 
 
 function renderAuditLog() {
