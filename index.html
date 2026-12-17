@@ -1804,6 +1804,9 @@ function editRecord(id) {
   r.quantity = Number(quantity);
 
   saveRecords();
+  addAuditLog(
+  "Demand Edited: " + r.id
+);
   updateDashboard();
   renderRecords();
 }
@@ -1815,9 +1818,15 @@ function deleteRecord(id) {
     return;
   }
 
+const deletedRecord = records.find(r => r.id === id);
+
+if (!deletedRecord) return; 
   records = records.filter(r => r.id !== id);
 
   saveRecords();
+  addAuditLog(
+  "Demand Deleted: " + deletedRecord.id
+);
   updateDashboard();
   renderRecords();
 }
@@ -1832,6 +1841,9 @@ function verifyRecord(id) {
   r.status = 'Verified';
 
   saveRecords();
+  addAuditLog(
+  "Demand Verified: " + r.id
+);
   renderRecords();
 
   alert('Record verified successfully.');
@@ -1849,6 +1861,9 @@ function rejectRecord(id) {
   r.status = 'Rejected';
 
   saveRecords();
+  addAuditLog(
+  "Demand Rejected: " + r.id
+);
   renderRecords();
 }
 
