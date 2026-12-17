@@ -1020,7 +1020,7 @@ function saveRecords() {
   );
 }
   // 1. BACKUP RECORDS
-function backupRecords() {
+  function backupRecords() {
 
   if (!Array.isArray(records) || records.length === 0) {
     alert("No records available for backup.");
@@ -1039,7 +1039,6 @@ function backupRecords() {
   const link = document.createElement("a");
   link.href = url;
   link.download = "Amhara_Records_Backup.json";
-
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -1048,7 +1047,6 @@ function backupRecords() {
 
   alert("Backup completed successfully!");
 }
-
 
 // 2. RESTORE RECORDS
 function restoreRecords() {
