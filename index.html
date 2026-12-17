@@ -1101,56 +1101,6 @@ function restoreRecords() {
   reader.readAsText(file);
 }  
   
-  function escapeHTML(value) {
-    return String(value ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-  }
-
-  const tableHeader = columns.map(
-    col => `<th>${col}</th>`
-  ).join("");
-
-  const tableRows = rows.map(row =>
-    "<tr>" + row.map(value =>
-      `<td>${escapeHTML(value)}</td>`
-    ).join("") + "</tr>"
-  ).join("");
-
-  const wordContent = `
-    <html>
-    <head><meta charset="UTF-8"></head>
-    <body>
-      <h2>Amhara Agricultural Input Management System</h2>
-      <h3>Demand Records Backup</h3>
-      <table border="1" cellspacing="0" cellpadding="6">
-        <tr>${tableHeader}</tr>
-        ${tableRows}
-      </table>
-    </body>
-    </html>
-  `;
-
-  const blob = new Blob(
-    ["\ufeff", wordContent],
-    { type: "application/msword" }
-  );
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "amhara-records-backup.doc";
-
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-
-  URL.revokeObjectURL(url);
-
-  alert("Word backup downloaded successfully!");
-}    
  function restoreRecords(event) {
 
   const file = event.target.files[0];
