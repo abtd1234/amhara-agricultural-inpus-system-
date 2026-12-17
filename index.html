@@ -832,6 +832,9 @@ Show / Hide Password
     <button type="button" onclick="renderAuditLog()">
       Refresh Log
     </button>
+    <button type="button" onclick="exportAuditLog()">
+  Export Audit Log CSV
+</button>
 
     <div id="auditLogList">
       No activity recorded yet.
@@ -2123,7 +2126,57 @@ function renderAuditLog() {
       <p>Date: ${log.date}</p>
     </div>
   `).join("");
-}   
+} 
+function exportAuditLog() {
+
+  const logs = JSON.parse(
+    localStorage.getItem("amharaAuditLogs") || "[]"
+  );
+
+  if (logs.length === 0) {
+    alert("No audit records to export.");
+    return;
+  }
+
+  const columns = [
+    "User",
+    "Role",
+    "Action",
+    "Date"
+  ];
+
+  const rows = logs.map(log => [
+    log.user,
+    log.role,
+    log.action,
+    log.date
+  ]);
+
+  const csv = [
+    columns,
+    ...rows
+  ].map(row =>
+    row.map(value =>
+      '"' + String(value ?? "").replace(/"/g, '""') + '"'
+    ).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    { type: "text/csv;charset=utf-8;" }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Amhara_Audit_Log.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+  alert("Audit Log exported successfully!");
+}    
  function loadSettings() {
 
   const saved = localStorage.getItem("amharaSettings");
