@@ -488,6 +488,9 @@ onclick="toggleLoginPassword()">
   <button onclick="showPage('settings')">
   Settings / ቅንብሮች
 </button>
+ <button onclick="showPage('audit')">
+  Audit Log / የእንቅስቃሴ መዝገብ
+</button>    
 <button onclick="logout()">Logout / ውጣ</button>  
 <button onclick="showPage('reports')">
   Reports / ሪፖርቶች
@@ -808,6 +811,32 @@ Show / Hide Password
 
   </div>
 </section>
+  <section id="audit" class="hidden">
+
+  <h2>System Audit Log / የእንቅስቃሴ መዝገብ</h2>
+
+  <div class="panel">
+
+    <h3>Activity History / የእንቅስቃሴ ታሪክ</h3>
+
+    <input
+      type="text"
+      id="searchAudit"
+      placeholder="Search activity..."
+      oninput="renderAuditLog()"
+    >
+
+    <button type="button" onclick="renderAuditLog()">
+      Refresh Log
+    </button>
+
+    <div id="auditLogList">
+      No activity recorded yet.
+    </div>
+
+  </div>
+
+</section>
 </main>
 <footer>Amhara Agricultural Input Management — Prototype</footer>
   <script>
@@ -834,22 +863,22 @@ try {
 const rolePermissions = {
   "Regional Admin": [
     "home", "demand", "records", "reports",
-    "users", "settings"
+    "users", "settings", "audit"
   ],
 
   "Zone Officer": [
     "home", "demand", "records", "reports",
-    "settings"
+    "settings", "audit"
   ],
 
   "Woreda Officer": [
     "home", "demand", "records", "reports",
-    "settings"
+    "settings", "audit"
   ],
 
   "Kebele Officer": [
     "home", "demand", "records", "reports",
-    "settings"
+    "settings", "audit"
   ]
 };    
 // 2. LOGIN CHECK
@@ -1190,13 +1219,14 @@ function backupRecords() {
   }
 
   [
-    'home',
-    'demand',
-    'records',
-    'reports',
-    'users',
-    'settings'
-  ].forEach(id => {
+  'home',
+  'demand',
+  'records',
+  'reports',
+  'users',
+  'settings',
+  'audit'
+].forEach(id => {
 
     const section = document.getElementById(id);
 
@@ -1217,6 +1247,9 @@ function backupRecords() {
   if (page === 'settings') {
     loadSettings();
   }
+  if (page === 'audit') {
+  renderAuditLog();
+} 
 }   
 function togglePassword() {
 
@@ -2000,6 +2033,59 @@ function saveSettings() {
   document.getElementById("settingsMessage").textContent =
     "Settings reset successfully!";
 } 
+ function addAuditLog(action) {
+
+  const logs = JSON.parse(
+    localStorage.getItem("amharaAuditLogs") || "[]"
+  );
+
+  const log = {
+    user: localStorage.getItem("loggedInUser") || "Unknown",
+    role: localStorage.getItem("userRole") || "Unknown",
+    action: action,
+    date: new Date().toLocaleString()
+  };
+
+  logs.unshift(log);
+
+  localStorage.setItem(
+    "amharaAuditLogs",
+    JSON.stringify(logs)
+  );
+}
+
+
+function renderAuditLog() {
+
+  const logs = JSON.parse(
+    localStorage.getItem("amharaAuditLogs") || "[]"
+  );
+
+  const search = (
+    document.getElementById("searchAudit").value || ""
+  ).toLowerCase();
+
+  const filtered = logs.filter(log =>
+    `${log.user} ${log.role} ${log.action} ${log.date}`
+      .toLowerCase().includes(search)
+  );
+
+  const container = document.getElementById("auditLogList");
+
+  if (filtered.length === 0) {
+    container.textContent = "No activity recorded yet.";
+    return;
+  }
+
+  container.innerHTML = filtered.map(log => `
+    <div class="panel">
+      <strong>${log.action}</strong>
+      <p>User: ${log.user}</p>
+      <p>Role: ${log.role}</p>
+      <p>Date: ${log.date}</p>
+    </div>
+  `).join("");
+}   
  function loadSettings() {
 
   const saved = localStorage.getItem("amharaSettings");
