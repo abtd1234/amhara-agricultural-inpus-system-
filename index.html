@@ -971,6 +971,9 @@ function canAccessPage(page) {
       }
 
       message.textContent = "";
+      addAuditLog(
+  "User Login: " + username + " | Role: " + role
+);
 
       checkLogin();
       showPage("home");
@@ -988,6 +991,10 @@ function testLogin() {
 
 // 5. LOGOUT
 function logout() {
+  addAuditLog(
+  "User Logout: " +
+  (localStorage.getItem("loggedInUser") || "Unknown")
+);
   localStorage.removeItem("loggedInUser");
   localStorage.removeItem("userRole");
   localStorage.removeItem("assignedLocation");
