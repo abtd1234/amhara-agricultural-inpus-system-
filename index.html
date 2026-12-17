@@ -973,11 +973,15 @@ function canAccessPage(page) {
         return;
       }
 
-      message.textContent = "";
-      addAuditLog(
-  "User Login: " + username + " | Role: " + role
-);
+    message.textContent = "";
 
+const loggedInRole =
+  localStorage.getItem("userRole");
+
+addAuditLog(
+  "User Login: " + username +
+  " | Role: " + loggedInRole
+); 
       checkLogin();
       showPage("home");
       updateDashboard();
