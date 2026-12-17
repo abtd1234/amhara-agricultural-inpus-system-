@@ -1015,7 +1015,8 @@ function saveRecords() {
     JSON.stringify(records)
   );
 }
- function backupRecords() {
+  // 1. BACKUP RECORDS
+function backupRecords() {
 
   if (!Array.isArray(records) || records.length === 0) {
     alert("No records available for backup.");
@@ -1034,6 +1035,7 @@ function saveRecords() {
   const link = document.createElement("a");
   link.href = url;
   link.download = "Amhara_Records_Backup.json";
+
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -1041,8 +1043,10 @@ function saveRecords() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 
   alert("Backup completed successfully!");
-}   
- // 2. RESTORE RECORDS
+}
+
+
+// 2. RESTORE RECORDS
 function restoreRecords() {
 
   const fileInput = document.getElementById("restoreFile");
@@ -1093,14 +1097,7 @@ function restoreRecords() {
   };
 
   reader.readAsText(file);
-}   
-
-  reader.onerror = function() {
-    alert("Could not read the selected file.");
-  };
-
-  reader.readAsText(file);
-} 
+}  
   
   function escapeHTML(value) {
     return String(value ?? "")
