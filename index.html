@@ -1859,6 +1859,11 @@ function verifyRecord(id) {
 // 14. REJECT RECORD
 function rejectRecord(id) {
 
+  if (!canVerifyReject()) {
+    alert("You do not have permission to reject records.");
+    return;
+  }
+
   const r = records.find(x => x.id === id);
 
   if (!r) return;
@@ -1868,12 +1873,13 @@ function rejectRecord(id) {
   r.status = 'Rejected';
 
   saveRecords();
-  addAuditLog(
-  "Demand Rejected: " + r.id
-);
-  renderRecords();
-}
 
+  addAuditLog(
+    "Demand Rejected: " + r.id
+  );
+
+  renderRecords();
+}    
 // 15. ESCAPE TEXT
 function escapeText(s) {
 
