@@ -971,16 +971,24 @@ function canVerifyReject() {
         localStorage.setItem("userRole", role);
         localStorage.setItem("assignedLocation", "");
 
-      } else if (newUser) {
+      } else if (newUser.role !== "Regional Admin") {
 
-        if (newUser.role !== "Regional Admin" &&
-            newUser.assignedLocation !== assignedLocation) {
+  const savedLocation =
+    String(newUser.assignedLocation || "")
+      .trim().toLowerCase();
 
-          message.textContent = "Incorrect assigned location!";
-          message.style.color = "red";
-          return;
-        }
+  const enteredLocation =
+    assignedLocation.trim().toLowerCase();
 
+  if (savedLocation !== enteredLocation) {
+
+    message.textContent =
+      "Incorrect assigned location!";
+
+    message.style.color = "red";
+    return;
+  }
+} 
         localStorage.setItem("loggedInUser", username);
         localStorage.setItem("userRole", newUser.role);
         localStorage.setItem("assignedLocation", newUser.assignedLocation);
