@@ -1401,12 +1401,14 @@ function togglePassword() {
 }   
 
 // USER MANAGEMENT
-let users = JSON.parse(localStorage.getItem("amharaUsers")) || [];
-
+   let users = []; 
 function setupUserForm() {
 
   const form = document.getElementById("userForm");
 
+ users = JSON.parse(
+  localStorage.getItem("amharaUsers") || "[]"
+);
   form.addEventListener("submit", function(e) {
     e.preventDefault();
 
