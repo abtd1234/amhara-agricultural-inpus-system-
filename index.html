@@ -1605,6 +1605,14 @@ if (duplicate) {
       records.push(r);
 
       saveRecords();
+      addAuditLog(
+  "New Demand Registered: " +
+  r.id + " | " +
+  r.zone + " | " +
+  r.woreda + " | " +
+  r.kebele + " | " +
+  r.product
+);
 
       this.reset();
 
@@ -2002,6 +2010,7 @@ function saveSettings() {
     "amharaSettings",
     JSON.stringify(settings)
   );
+ addAuditLog("System Settings Updated"); 
 
   document.getElementById("settingsMessage").textContent =
     "Settings saved successfully!";
