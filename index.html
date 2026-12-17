@@ -1174,7 +1174,7 @@ function backupRecords() {
 
     
  // 7. PAGE NAVIGATION.
-    function showPage(page) {
+ function showPage(page) {
 
   if (!localStorage.getItem("loggedInUser")) {
     checkLogin();
@@ -1186,10 +1186,20 @@ function backupRecords() {
     return;
   }
 
-  ['home', 'demand', 'records', 'reports', 'users'].forEach(id => { 
+  [
+    'home',
+    'demand',
+    'records',
+    'reports',
+    'users',
+    'settings'
+  ].forEach(id => {
 
-    document.getElementById(id)
-      .classList.toggle('hidden', id !== page);
+    const section = document.getElementById(id);
+
+    if (section) {
+      section.classList.toggle('hidden', id !== page);
+    }
 
   });
 
@@ -1200,7 +1210,11 @@ function backupRecords() {
   if (page === 'reports') {
     updateReports();
   }
-}
+
+  if (page === 'settings') {
+    loadSettings();
+  }
+}   
 function togglePassword() {
 
   const password =
