@@ -800,6 +800,9 @@ Show / Hide Password
     <button type="button" onclick="saveSettings()">
       Save Settings / ቅንብሮችን አስቀምጥ
     </button>
+    <button type="button" onclick="resetSettings()">
+  Reset Settings / ወደ ቀድሞ መልስ
+</button>
 
     <p id="settingsMessage"></p>
 
@@ -1971,6 +1974,32 @@ function saveSettings() {
     "Settings saved successfully!";
 
 }
+   function resetSettings() {
+
+  if (!confirm("Reset all settings to default?")) {
+    return;
+  }
+
+  localStorage.removeItem("amharaSettings");
+
+  document.getElementById("systemName").value =
+    "Amhara Agricultural Input Management System";
+
+  document.getElementById("regionName").value =
+    "Amhara Region";
+
+  document.getElementById("organization").value =
+    "Ethiopian Agriculture";
+
+  document.getElementById("systemLanguage").value =
+    "English";
+
+  document.getElementById("agriculturalSeason").value =
+    "Meher";
+
+  document.getElementById("settingsMessage").textContent =
+    "Settings reset successfully!";
+} 
  function loadSettings() {
 
   const saved = localStorage.getItem("amharaSettings");
