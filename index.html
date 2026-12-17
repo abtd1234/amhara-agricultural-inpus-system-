@@ -1015,25 +1015,35 @@ function saveRecords() {
     JSON.stringify(records)
   );
 }
-function backupRecords() {
+ function backupRecords() {
 
-  const columns = [
-    "Zone", "Woreda", "Kebele", "Crop",
-    "Season", "Area", "Product", "Quantity", "Status"
-  ];
+  if (!Array.isArray(records) || records.length === 0) {
+    alert("No records available for backup.");
+    return;
+  }
 
-  const rows = records.map(record => [
-    record.zone,
-    record.woreda,
-    record.kebele,
-    record.crop,
-    record.season,
-    record.area,
-    record.product,
-    record.quantity,
-    record.status
-  ]);
- function restoreRecords() {
+  const backupData = JSON.stringify(records, null, 2);
+
+  const blob = new Blob(
+    [backupData],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Amhara_Records_Backup.json";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  alert("Backup completed successfully!");
+}   
+ // 2. RESTORE RECORDS
+function restoreRecords() {
 
   const fileInput = document.getElementById("restoreFile");
   const file = fileInput.files[0];
@@ -1046,11 +1056,13 @@ function backupRecords() {
   const reader = new FileReader();
 
   reader.onload = function(event) {
+
     try {
+
       const importedRecords = JSON.parse(event.target.result);
 
       if (!Array.isArray(importedRecords)) {
-        throw new Error("Backup file must contain a records array.");
+        throw new Error("Invalid JSON backup file.");
       }
 
       if (!confirm("Restore backup? Current records will be replaced.")) {
@@ -1070,9 +1082,18 @@ function backupRecords() {
       alert("SUCCESS: Records restored successfully!");
 
     } catch (error) {
+
       alert("RESTORE ERROR: " + error.message);
+
     }
   };
+
+  reader.onerror = function() {
+    alert("Could not read the selected file.");
+  };
+
+  reader.readAsText(file);
+}   
 
   reader.onerror = function() {
     alert("Could not read the selected file.");
