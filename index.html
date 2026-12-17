@@ -911,6 +911,25 @@ function canAccessPage(page) {
     rolePermissions[role] || [];
 
   return allowedPages.includes(page);
+}  
+// CHECK VERIFY / REJECT PERMISSION
+function canVerifyReject() {
+
+  const loggedInUser =
+    localStorage.getItem("loggedInUser");
+
+  const role =
+    localStorage.getItem("userRole");
+
+  if (!loggedInUser || !role) {
+    return false;
+  }
+
+  return [
+    "Regional Admin",
+    "Zone Officer",
+    "Woreda Officer"
+  ].includes(role);
 }    
 
 // 3. LOGIN SYSTEM
@@ -1812,8 +1831,14 @@ if (!deletedRecord) return;
   renderRecords();
 }
 
-// 13. VERIFY RECORD
+
+   // 13. VERIFY RECORD
 function verifyRecord(id) {
+
+  if (!canVerifyReject()) {
+    alert("You do not have permission to verify records.");
+    return;
+  }
 
   const r = records.find(x => x.id === id);
 
@@ -1822,14 +1847,15 @@ function verifyRecord(id) {
   r.status = 'Verified';
 
   saveRecords();
+
   addAuditLog(
-  "Demand Verified: " + r.id
-);
+    "Demand Verified: " + r.id
+  );
+
   renderRecords();
 
   alert('Record verified successfully.');
-}
-
+} 
 // 14. REJECT RECORD
 function rejectRecord(id) {
 
