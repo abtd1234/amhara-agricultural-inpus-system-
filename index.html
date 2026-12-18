@@ -704,11 +704,12 @@ onclick="toggleLoginPassword()">
 
 </section>
  function testSavedUsers() {
+  alert("Function is working!");
+
   const savedUsers = JSON.parse(
     localStorage.getItem("amharaUsers") || "[]"
   );
 
-  console.log(savedUsers);
   alert("Saved users count: " + savedUsers.length);
 } 
 <!-- USER MANAGEMENT -->
