@@ -526,7 +526,7 @@ onclick="toggleLoginPassword()">
   type="file"
   id="restoreFile"
   accept=".json,application/json"
-  onchange="restoreRecords()"
+  onchange="restoreRecords(event)"
 >
 </div> 
     <div class="cards">
@@ -1193,24 +1193,20 @@ function saveRecords() {
   alert("Backup completed successfully!");
 }
 
-// 2. RESTORE RECORDS 
-function restoreRecords() {
+// RESTORE RECORDS
+function restoreRecords(event) {
 
-  const fileInput = document.getElementById("restoreFile");
-  const file = fileInput.files[0];
+  const file = event.target.files[0];
 
-  if (!file) {
-    alert("Please select a JSON backup file!");
-    return;
-  }
+  if (!file) return;
 
   const reader = new FileReader();
 
-  reader.onload = function(event) {
+  reader.onload = function(e) {
 
     try {
 
-      const importedRecords = JSON.parse(event.target.result);
+      const importedRecords = JSON.parse(e.target.result);
 
       if (!Array.isArray(importedRecords)) {
         throw new Error("Invalid JSON backup file.");
@@ -1220,73 +1216,33 @@ function restoreRecords() {
         return;
       }
 
-      localStorage.setItem(
-        "amharaRecords",
-        JSON.stringify(importedRecords)
-      );
-
       records = importedRecords;
+
+      saveRecords();
 
       renderRecords();
       updateDashboard();
 
-      alert("SUCCESS: Records restored successfully!");
+      alert("Backup restored successfully!");
 
     } catch (error) {
 
       alert("RESTORE ERROR: " + error.message);
 
+    } finally {
+
+      event.target.value = "";
+
     }
   };
 
   reader.onerror = function() {
-    alert("Could not read the selected file.");
-  };
-
-  reader.readAsText(file);
-}  
-  
- function restoreRecords(event) {
-
-  const file = event.target.files[0];
-
-  if (!file) return;
-
-  if (!confirm("This will replace all current records. Continue?")) {
-    event.target.value = "";
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = function(e) {
-
-    try {
-      const imported = JSON.parse(e.target.result);
-
-      if (!Array.isArray(imported)) {
-        throw new Error("Invalid backup file");
-      }
-
-      records = imported;
-
-      saveRecords();
-
-      updateDashboard();
-
-      renderRecords();
-
-      alert("Backup restored successfully!");
-
-    } catch (error) {
-      alert("Invalid backup file!");
-    }
-
+    alert("Could not read the backup file.");
     event.target.value = "";
   };
 
   reader.readAsText(file);
-}  
+}
  function exportRecords() {
 
   const data = getVisibleRecords();
