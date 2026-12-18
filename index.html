@@ -515,20 +515,20 @@ onclick="toggleLoginPassword()">
   <button onclick="backupRecords()">
     Download Backup / ቅጂ አውርድ
   </button>
+  </div>
+ <div class="panel">
+  <h3>Restore Records / መረጃ መመለሻ</h3>
+
+  <input
+    type="file"
+    id="restoreFile"
+    accept=".json,application/json"
+    onchange="restoreRecords(event)"
+  >
+</div> 
   <button onclick="exportRecords()">
   Export to Excel / CSV
 </button>
-<label for="restoreFile">
-  Restore Backup / የቅጂ መረጃ መመለሻ
-</label>
-
-<input
-  type="file"
-  id="restoreFile"
-  accept=".json,application/json"
-  onchange="restoreRecords(event)"
->
-</div> 
     <div class="cards">
 
     <div class="card">
@@ -1128,6 +1128,17 @@ function restoreRecords(event) {
 
   reader.readAsText(file);
 }
+  <button onclick="document.getElementById('restoreFile').click()">
+  Restore Records
+</button>
+
+<input
+  type="file"
+  id="restoreFile"
+  accept=".json,application/json"
+  style="display:none"
+  onchange="restoreRecords(event)"
+>  
  function exportRecords() {
 
   const data = getVisibleRecords();
