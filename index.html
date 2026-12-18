@@ -758,19 +758,6 @@ Show / Hide Password
 </button> 
   <br>
 
-<label for="restoreFile">
-  Restore Records / መረጃ መመለስ
-</label>
-
-<input
-  type="file"
-  id="restoreFile"
-  accept=".json,application/json"
->
-
-<button type="button" onclick="restoreRecords()">
-  Restore Backup
-</button> 
    </div> 
 </section>
   <section id="settings" class="hidden">
@@ -933,108 +920,6 @@ function canVerifyReject() {
 }    
 
 // 3. LOGIN SYSTEM
-function setupLogin() {
-
-  document.getElementById("loginForm")
-    .addEventListener("submit", function(event) {
-
-      event.preventDefault();
-
-      const username =
-        document.getElementById("username").value.trim();
-
-      const password =
-        document.getElementById("password").value;
-
-      const role =
-        document.getElementById("userRole").value;
-
-      const assignedLocation =
-        document.getElementById("assignedLocation").value.trim();
-
-      const message =
-        document.getElementById("loginMessage");
-
-      const savedUsers =
-        JSON.parse(localStorage.getItem("amharaUsers")) || [];
-
-      const newUser = savedUsers.find(u =>
-        u.username === username &&
-        u.password === password &&
-        u.role === role
-      );
-
-      // REGIONAL ADMIN LOGIN
-      if (
-        username === "admin" &&
-        password === "1234" &&
-        role === "Regional Admin"
-      ) {
-
-        localStorage.setItem("loggedInUser", username);
-        localStorage.setItem("userRole", role);
-        localStorage.setItem("assignedLocation", "");
-
-      } else {
-
-        // CHECK USER
-        if (!newUser) {
-          message.textContent =
-            "Invalid username or password!";
-
-          message.style.color = "red";
-          return;
-        }
-
-        // CHECK ASSIGNED LOCATION
-        if (newUser.role !== "Regional Admin") {
-
-          const savedLocation =
-            String(newUser.assignedLocation || "")
-              .trim().toLowerCase();
-
-          const enteredLocation =
-            assignedLocation.toLowerCase();
-
-          if (savedLocation !== enteredLocation) {
-
-            message.textContent =
-              "Incorrect assigned location!";
-
-            message.style.color = "red";
-            return;
-          }
-        }
-
-        localStorage.setItem("loggedInUser", username);
-        localStorage.setItem("userRole", newUser.role);
-        localStorage.setItem(
-          "assignedLocation",
-          newUser.assignedLocation || ""
-        );
-      }
-
-      // LOGIN SUCCESS
-      message.textContent = "";
-
-      const loggedInRole =
-        localStorage.getItem("userRole");
-
-      addAuditLog(
-        "User Login: " + username +
-        " | Role: " + loggedInRole
-      );
-
-      checkLogin();
-      showPage("home");
-      updateDashboard();
-
-      alert("Login Successful!");
-
-    });
-}
-
-    // 3. LOGIN SYSTEM
 function setupLogin() {
 
   document.getElementById("loginForm")
