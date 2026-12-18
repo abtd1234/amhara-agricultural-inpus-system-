@@ -502,6 +502,9 @@ onclick="toggleLoginPassword()">
 <button onclick="showPage('users')">
   User Management / ተጠቃሚዎች
 </button>  
+  <button onclick="testSavedUsers()">
+  Test Saved Users
+</button>
 </nav>
 </header>
 
@@ -700,6 +703,14 @@ onclick="toggleLoginPassword()">
   </div>
 
 </section>
+ function testSavedUsers() {
+  const savedUsers = JSON.parse(
+    localStorage.getItem("amharaUsers") || "[]"
+  );
+
+  console.log(savedUsers);
+  alert("Saved users count: " + savedUsers.length);
+} 
 <!-- USER MANAGEMENT -->
 <section id="users" class="hidden">
 
