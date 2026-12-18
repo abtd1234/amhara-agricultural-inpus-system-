@@ -1130,17 +1130,6 @@ function restoreRecords(event) {
 
   reader.readAsText(file);
 }
-  <button onclick="document.getElementById('restoreFile').click()">
-  Restore Records
-</button>
-
-<input
-  type="file"
-  id="restoreFile"
-  accept=".json,application/json"
-  style="display:none"
-  onchange="restoreRecords(event)"
->  
  function exportRecords() {
 
   const data = getVisibleRecords();
@@ -1927,7 +1916,7 @@ function exportCSV() {
 }
 
 // 17. INITIALIZE APPLICATION
- window.addEventListener('DOMContentLoaded', function() {
+  window.addEventListener('DOMContentLoaded', function() {
 
   setupLogin();
 
@@ -1936,14 +1925,18 @@ function exportCSV() {
   checkLogin();
 
   updateDashboard();
-setupUserForm();
-   renderUsers();
-   
+
+  setupUserForm();
+
+  renderUsers();
+
+  loadSettings();
+
   if (localStorage.getItem("loggedInUser")) {
     showPage('home');
   }
 
-}); 
+});  
   function printReports() {
   window.print();
 } 
@@ -2184,15 +2177,7 @@ function exportAuditLog() {
 
   document.getElementById("agriculturalSeason").value =
     settings.season || "Meher";
-}
-   
- document.addEventListener("DOMContentLoaded", function() {
-
-  loadSettings();
-
-  setupLogin();
-
-});
+ }
   </script>
 </body>
 </html>
