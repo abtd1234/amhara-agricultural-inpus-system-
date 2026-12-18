@@ -509,23 +509,32 @@ onclick="toggleLoginPassword()">
   <section id="home">
   <h2>Dashboard / ዋና ማሳያ</h2>
 
-<div class="panel">
-  <h3>Data Backup / የመረጃ ቅጂ</h3>
-  <p>Download a backup of all demand records.</p>
-  <button onclick="backupRecords()">
-    Download Backup / ቅጂ አውርድ
-  </button>
-  </div>
- <div class="panel">
-  <h3>Restore Records / መረጃ መመለሻ</h3>
+  <div class="panel">
+    <h3>Data Backup / የመረጃ ቅጂ</h3>
+    <p>Download a backup of all demand records.</p>
 
-  <input
-    type="file"
-    id="restoreFile"
-    accept=".json,application/json"
-    onchange="restoreRecords(event)"
-  >
-</div> 
+    <button onclick="backupRecords()">
+      Download Backup / ቅጂ አውርድ
+    </button>
+
+    <button onclick="exportRecords()">
+      Export to Excel / CSV
+    </button>
+  </div>
+
+  <div class="panel">
+    <h3>Restore Records / መረጃ መመለሻ</h3>
+    <p>Select your saved JSON backup file.</p>
+
+    <input
+      type="file"
+      id="restoreFile"
+      accept=".json,application/json"
+      onchange="restoreRecords(event)"
+    >
+  </div>
+
+  <div class="cards"> 
   <button onclick="exportRecords()">
   Export to Excel / CSV
 </button>
