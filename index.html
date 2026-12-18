@@ -2185,11 +2185,14 @@ function exportAuditLog() {
   document.getElementById("agriculturalSeason").value =
     settings.season || "Meher";
 }
-
-document.addEventListener("DOMContentLoaded", function() {
-  loadSettings();
-});
    
+ document.addEventListener("DOMContentLoaded", function() {
+
+  loadSettings();
+
+  setupLogin();
+
+});
   </script>
 </body>
 </html>
