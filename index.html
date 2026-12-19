@@ -1704,31 +1704,39 @@ function setRecordsView(view) {
   renderRecords();
 }
 
-  // FILTER RECORDS BY USER ROLE
- function getVisibleRecords() {
+ // FILTER RECORDS BY USER ROLE
+    function getVisibleRecords() {
 
   const role = localStorage.getItem("userRole");
-  const assignedLocation =
-    localStorage.getItem("assignedLocation");
+
+  const assignedLocation = String(
+    localStorage.getItem("assignedLocation") || ""
+  ).trim().toLowerCase();
 
   if (role === "Regional Admin") {
     return records;
   }
 
   if (role === "Zone Officer") {
-    return records.filter(r => r.zone === assignedLocation);
+    return records.filter(r =>
+      String(r.zone || "").trim().toLowerCase() === assignedLocation
+    );
   }
 
   if (role === "Woreda Officer") {
-    return records.filter(r => r.woreda === assignedLocation);
+    return records.filter(r =>
+      String(r.woreda || "").trim().toLowerCase() === assignedLocation
+    );
   }
 
   if (role === "Kebele Officer") {
-    return records.filter(r => r.kebele === assignedLocation);
+    return records.filter(r =>
+      String(r.kebele || "").trim().toLowerCase() === assignedLocation
+    );
   }
 
   return [];
-}   
+}
 function renderRecords() {
 
   const el = document.getElementById('recordList');
