@@ -1094,7 +1094,7 @@ function saveRecords() {
   alert("Backup completed successfully!");
 }
 
-// RESTORE RECORDS
+ // RESTORE RECORDS WITH VALIDATION
 function restoreRecords(event) {
 
   const file = event.target.files[0];
@@ -1110,21 +1110,87 @@ function restoreRecords(event) {
       const importedRecords = JSON.parse(e.target.result);
 
       if (!Array.isArray(importedRecords)) {
-        throw new Error("Invalid JSON backup file.");
+        throw new Error("Invalid backup format.");
       }
 
-      if (!confirm("Restore backup? Current records will be replaced.")) {
-        return;
+      if (importedRecords.length === 0) {
+        throw new Error("Backup file is empty.");
       }
+
+      const requiredFields = [
+        "zone",
+        "woreda",
+        "kebele",
+        "crop",
+        "season",
+        "area",
+        "product",
+        "quantity",
+        "status"
+      ];
+
+      importedRecords.forEach((record, index) => {
+
+        if (
+          typeof record !== "object" ||
+          record === null ||
+          Array.isArray(record)
+        ) {
+          throw new Error(
+            "Invalid record at row " + (index + 1)
+          );
+        }
+
+        requiredFields.forEach(field => {
+
+          if (!(field in record)) {
+            throw new Error(
+              "Missing " + field +
+              " in record " + (index + 1)
+            );
+          }
+
+        });
+
+        if (
+          !Number.isFinite(Number(record.area)) ||
+          Number(record.area) < 0 ||
+          !Number.isFinite(Number(record.quantity)) ||
+          Number(record.quantity) < 0
+        ) {
+          throw new Error(
+            "Invalid area or quantity in record " +
+            (index + 1)
+          );
+        }
+
+      });
+
+      const confirmed = confirm(
+        "Restore " + importedRecords.length +
+        " records? Current records will be replaced."
+      );
+
+      if (!confirmed) return;
+
+      const oldRecords = records;
 
       records = importedRecords;
 
-      saveRecords();
+      try {
+        saveRecords();
+      } catch (saveError) {
+        records = oldRecords;
+        throw saveError;
+      }
 
       renderRecords();
       updateDashboard();
 
-      alert("Backup restored successfully!");
+      alert(
+        "Backup restored successfully! Total records: " +
+        records.length
+      );
 
     } catch (error) {
 
@@ -1143,7 +1209,7 @@ function restoreRecords(event) {
   };
 
   reader.readAsText(file);
-}
+}   
  function exportRecords() {
 
   const data = getVisibleRecords();
