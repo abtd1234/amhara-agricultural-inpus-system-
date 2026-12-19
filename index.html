@@ -519,6 +519,17 @@ onclick="toggleLoginPassword()">
     <button onclick="backupRecords()">
       Download Backup / ቅጂ አውርድ
     </button>
+   <button onclick="document.getElementById('restoreFile').click()">
+  Restore Records
+</button>
+
+<input
+  type="file"
+  id="restoreFile"
+  accept=".json,application/json"
+  style="display:none"
+  onchange="restoreRecords(event)"
+> 
 
     <button onclick="exportRecords()">
       Export to Excel / CSV
