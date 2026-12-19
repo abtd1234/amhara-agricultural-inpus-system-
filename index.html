@@ -870,26 +870,26 @@ try {
 
 // USER ROLE PERMISSIONS
 const rolePermissions = {
+
   "Regional Admin": [
-    "home", "demand", "records", "reports",
-    "users", "settings", "audit"
+    "home", "demand", "records",
+    "reports", "users", "settings", "audit"
   ],
 
   "Zone Officer": [
-    "home", "demand", "records", "reports",
-    "settings", "audit"
+    "home", "demand", "records",
+    "reports", "audit"
   ],
 
   "Woreda Officer": [
-    "home", "demand", "records", "reports",
-    "settings", "audit"
+    "home", "demand", "records", "reports"
   ],
 
   "Kebele Officer": [
-    "home", "demand", "records", "reports",
-    "settings", "audit"
+    "home", "demand", "records"
   ]
-};    
+
+};
 // 2. LOGIN CHECK
 function checkLogin() {
   const loggedIn = localStorage.getItem("loggedInUser");
