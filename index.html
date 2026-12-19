@@ -1549,14 +1549,44 @@ function updateDashboard() {
   document.getElementById('products').textContent =
     products;
   updateReports();
-}
-  function updateReports() {
+}function updateReports() {
+
+  // REPORT SUMMARY
+  const total = records.length;
+
+  const pending = records.filter(
+    r => (r.status || "Pending") === "Pending"
+  ).length;
+
+  const verified = records.filter(
+    r => r.status === "Verified"
+  ).length;
+
+  const rejected = records.filter(
+    r => r.status === "Rejected"
+  ).length;
+
+  const area = records.reduce(
+    (sum, r) => sum + Number(r.area || 0), 0
+  );
+
+  const quantity = records.reduce(
+    (sum, r) => sum + Number(r.quantity || 0), 0
+  );
+
+  document.getElementById("reportTotal").textContent = total;
+  document.getElementById("reportArea").textContent = area.toFixed(2);
+  document.getElementById("reportQuantity").textContent = quantity.toFixed(2);
+  document.getElementById("reportPending").textContent = pending;
+  document.getElementById("reportVerified").textContent = verified;
+  document.getElementById("reportRejected").textContent = rejected;
+
 
   // Demand grouped by Zone
   const zoneTotals = {};
 
   records.forEach(record => {
-    const zone = record.zone || 'Unknown';
+    const zone = record.zone || "Unknown";
 
     zoneTotals[zone] =
       (zoneTotals[zone] || 0) +
@@ -1567,17 +1597,17 @@ function updateDashboard() {
     .map(([zone, quantity]) =>
       `<p><strong>${zone}:</strong> ${quantity.toFixed(2)} kg</p>`
     )
-    .join('');
+    .join("");
 
-  document.getElementById('demandByZone').innerHTML =
-    zoneHTML || 'No report data yet.';
+  document.getElementById("demandByZone").innerHTML =
+    zoneHTML || "No report data yet.";
 
 
   // Demand grouped by Crop
   const cropTotals = {};
 
   records.forEach(record => {
-    const crop = record.crop || 'Unknown';
+    const crop = record.crop || "Unknown";
 
     cropTotals[crop] =
       (cropTotals[crop] || 0) +
@@ -1588,12 +1618,11 @@ function updateDashboard() {
     .map(([crop, quantity]) =>
       `<p><strong>${crop}:</strong> ${quantity.toFixed(2)} kg</p>`
     )
-    .join('');
+    .join("");
 
-  document.getElementById('demandByCrop').innerHTML =
-    cropHTML || 'No report data yet.';
-}  
-
+  document.getElementById("demandByCrop").innerHTML =
+    cropHTML || "No report data yet.";
+}
 // 9. DEMAND REGISTRATION
 function setupDemandForm() {
 
