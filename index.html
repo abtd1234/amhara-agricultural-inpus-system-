@@ -535,8 +535,10 @@ onclick="toggleLoginPassword()">
       Export to Excel / CSV
     </button>
   </div>
-    <div class="card">
-      Total Records
+    <div class="cards">
+
+  <div class="card">
+    Total Records
       <div class="number" id="total">0</div>
     </div>
 
@@ -1055,6 +1057,12 @@ function saveRecords() {
 }
   // 1. BACKUP RECORDS
   function backupRecords() {
+    const role = localStorage.getItem("userRole");
+
+if (role !== "Regional Admin") {
+  alert("Access Denied! Only Regional Admin can backup records.");
+  return;
+}
 
   if (!Array.isArray(records) || records.length === 0) {
     alert("No records available for backup.");
@@ -1084,6 +1092,13 @@ function saveRecords() {
 
  // RESTORE RECORDS WITH VALIDATION
 function restoreRecords(event) {
+  const role = localStorage.getItem("userRole");
+
+if (role !== "Regional Admin") {
+  alert("Access Denied! Only Regional Admin can restore records.");
+  event.target.value = "";
+  return;
+}
 
   const file = event.target.files[0];
 
@@ -1342,10 +1357,22 @@ function setupUserForm() {
   return;
 }
 
-    if (role !== "Regional Admin" && !location) {
-      alert("Please enter assigned location.");
-      return;
-    }
+  const allowedRoles = [
+  "Regional Admin",
+  "Zone Officer",
+  "Woreda Officer",
+  "Kebele Officer"
+];
+
+if (!allowedRoles.includes(role)) {
+  alert("Invalid user role!");
+  return;
+}
+
+if (role !== "Regional Admin" && !location) {
+  alert("Please enter assigned location.");
+  return;
+} 
 
     if (users.some(u => u.username === username)) {
       alert("Username already exists!");
@@ -1376,9 +1403,17 @@ function renderUsers() {
   if (!list) return;
 
   list.innerHTML = "";
+  if (localStorage.getItem("userRole") !== "Regional Admin") {
+  list.textContent = "Access Denied!";
+  return;
+}
 
   users.forEach(function(user, index) {
-
+    
+if (localStorage.getItem("userRole") !== "Regional Admin") {
+  alert("Access Denied!");
+  return;
+}
     const item = document.createElement("div");
 
     item.style.padding = "10px";
@@ -1476,9 +1511,10 @@ item.appendChild(deleteBtn);
 
 function updateDashboard() {
 
+ const visibleRecords = getVisibleRecords();
+const total = visibleRecords.length; 
   const total = records.length;
-
-  const pending = records.filter(
+ (
     r => (r.status || 'Pending') === 'Pending'
   ).length;
 
@@ -1645,6 +1681,37 @@ function setupDemandForm() {
         status: 'Pending'
       };
 
+     // CHECK USER LOCATION PERMISSION
+const role = localStorage.getItem("userRole");
+
+const assignedLocation =
+  localStorage.getItem("assignedLocation") || "";
+
+ if (
+  !["Regional Admin", "Zone Officer", "Woreda Officer", "Kebele Officer"].includes(role)
+) {
+  alert("Access Denied! Invalid user role.");
+  return;
+}
+  if (
+    !assignedLocation ||
+    (
+      role === "Zone Officer" &&
+      r.zone.toLowerCase() !== assignedLocation.toLowerCase()
+    ) ||
+    (
+      role === "Woreda Officer" &&
+      r.woreda.toLowerCase() !== assignedLocation.toLowerCase()
+    ) ||
+    (
+      role === "Kebele Officer" &&
+      r.kebele.toLowerCase() !== assignedLocation.toLowerCase()
+    )
+  ) {
+    alert("Access Denied! You cannot register demand outside your assigned location.");
+    return;
+  }
+}
       if (
        !r.zone || !r.woreda || !r.kebele ||
 !r.crop || !r.season || !r.product || 
@@ -1848,11 +1915,14 @@ const filtered = visibleRecords.filter(r =>
   `;
 }
 // 11. EDIT RECORD
-function editRecord(id) {
+   function editRecord(id) {
 
-  const r = records.find(x => x.id === id);
+  const r = getVisibleRecords().find(x => x.id === id);
 
-  if (!r) return;
+  if (!r) {
+    alert("Access Denied!");
+    return;
+  } 
 
   const area = prompt('Enter new area (ha):', r.area);
 
@@ -1894,9 +1964,14 @@ function deleteRecord(id) {
     return;
   }
 
-const deletedRecord = records.find(r => r.id === id);
+  const deletedRecord = getVisibleRecords().find(
+  r => r.id === id
+);
 
-if (!deletedRecord) return; 
+if (!deletedRecord) {
+  alert("Access Denied!");
+  return;
+}
   records = records.filter(r => r.id !== id);
 
   saveRecords();
@@ -1916,9 +1991,12 @@ function verifyRecord(id) {
     return;
   }
 
-  const r = records.find(x => x.id === id);
+  const r = getVisibleRecords().find(x => x.id === id);
 
-  if (!r) return;
+if (!r) {
+  alert("Access Denied!");
+  return;
+}
 
   r.status = 'Verified';
 
@@ -1939,10 +2017,12 @@ function rejectRecord(id) {
     alert("You do not have permission to reject records.");
     return;
   }
+  const r = getVisibleRecords().find(x => x.id === id);
 
-  const r = records.find(x => x.id === id);
-
-  if (!r) return;
+if (!r) {
+  alert("Access Denied!");
+  return;
+}
 
   if (!confirm('Reject this record?')) return;
 
@@ -1980,7 +2060,7 @@ function exportCSV() {
       'Area ha', 'Product', 'Quantity kg', 'Status'
     ],
 
-    ...records.map(r => [
+   ...getVisibleRecords().map(r => [
 
       r.zone,
       r.woreda,
@@ -2046,12 +2126,10 @@ function exportCSV() {
   window.print();
 } 
  function exportToExcel() {
+   
+ const visibleRecords = getVisibleRecords();  
 
-  const records = JSON.parse(
-    localStorage.getItem("amharaRecords") || "[]"
-  );
-
-  if (!records.length) {
+    if (!visibleRecords.length) {
     alert("No records available!");
     return;
   }
@@ -2068,7 +2146,7 @@ function exportCSV() {
     "Status"
   ];
 
-  const rows = records.map(record => [
+  const rows = visibleRecords.map(record => [ 
     record.zone,
     record.woreda,
     record.kebele,
