@@ -948,8 +948,20 @@ function setupLogin() {
       const message =
         document.getElementById("loginMessage");
 
-      const savedUsers =
-        JSON.parse(localStorage.getItem("amharaUsers")) || [];
+   let savedUsers = [];
+
+try {
+  savedUsers = JSON.parse(
+    localStorage.getItem("amharaUsers") || "[]"
+  );
+
+  if (!Array.isArray(savedUsers)) {
+    savedUsers = [];
+  }
+
+} catch (error) {
+  savedUsers = [];
+}
 
       const newUser = savedUsers.find(u =>
         u.username === username &&
