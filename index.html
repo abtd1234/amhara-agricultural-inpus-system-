@@ -1506,74 +1506,68 @@ item.appendChild(deleteBtn);
     list.appendChild(item);
 
   });
-}  
+}
 // 8. DASHBOARD UPDATE
-
 function updateDashboard() {
 
- const visibleRecords = getVisibleRecords();
-const total = visibleRecords.length; 
-  const total = records.length;
- (
-    r => (r.status || 'Pending') === 'Pending'
+  const visibleRecords = getVisibleRecords();
+
+  const total = visibleRecords.length;
+
+  const pending = visibleRecords.filter(
+    r => (r.status || "Pending") === "Pending"
   ).length;
 
-  const verified = records.filter(
-    r => r.status === 'Verified'
+  const verified = visibleRecords.filter(
+    r => r.status === "Verified"
   ).length;
 
-  const rejected = records.filter(
-    r => r.status === 'Rejected'
+  const rejected = visibleRecords.filter(
+    r => r.status === "Rejected"
   ).length;
 
-  const area = records.reduce(
+  const area = visibleRecords.reduce(
     (sum, r) => sum + Number(r.area || 0), 0
   );
-  const totalQuantity = records.reduce(
-  (sum, r) => sum + Number(r.quantity || 0), 0
-);
 
-  const seedDemand = records
-    .filter(r => /seed|ዘር/i.test(r.product || ''))
+  const totalQuantity = visibleRecords.reduce(
+    (sum, r) => sum + Number(r.quantity || 0), 0
+  );
+
+  const seedDemand = visibleRecords
+    .filter(r => /seed|ዘር/i.test(r.product || ""))
     .reduce(
       (sum, r) => sum + Number(r.quantity || 0), 0
     );
 
-  const fertilizerDemand = records
-    .filter(r => !/seed|ዘር/i.test(r.product || ''))
+  const fertilizerDemand = visibleRecords
+    .filter(r => !/seed|ዘር/i.test(r.product || ""))
     .reduce(
       (sum, r) => sum + Number(r.quantity || 0), 0
     );
 
-    const products = new Set(
-  records
-    .map(r => String(r.product || '').trim().toLowerCase())
-    .filter(p => p !== '')
+  const products = new Set(
+    visibleRecords
+      .map(r => String(r.product || "").trim().toLowerCase())
+      .filter(p => p !== "")
   ).size;
 
-  document.getElementById('total').textContent = total;
-
-  document.getElementById('pending').textContent = pending;
-
-  document.getElementById('verified').textContent = verified;
-
-  document.getElementById('rejected').textContent = rejected;
-
-  document.getElementById('area').textContent =
-    area.toFixed(2);
-  document.getElementById('totalQuantity').textContent =
-  totalQuantity.toFixed(2);
-
-  document.getElementById('fertilizer').textContent =
+  document.getElementById("total").textContent = total;
+  document.getElementById("pending").textContent = pending;
+  document.getElementById("verified").textContent = verified;
+  document.getElementById("rejected").textContent = rejected;
+  document.getElementById("area").textContent = area.toFixed(2);
+  document.getElementById("totalQuantity").textContent =
+    totalQuantity.toFixed(2);
+  document.getElementById("fertilizer").textContent =
     fertilizerDemand.toFixed(2);
-
-  document.getElementById('seed').textContent =
+  document.getElementById("seed").textContent =
     seedDemand.toFixed(2);
+  document.getElementById("products").textContent = products;
 
-  document.getElementById('products').textContent =
-    products;
   updateReports();
-}function updateReports() {
+}    
+function updateReports() {
 
   // REPORT SUMMARY
   const total = records.length;
@@ -1647,40 +1641,92 @@ const total = visibleRecords.length;
   document.getElementById("demandByCrop").innerHTML =
     cropHTML || "No report data yet.";
 }
-// 9. DEMAND REGISTRATION
 function setupDemandForm() {
+  document.getElementById("demandForm").addEventListener("submit", function(e) {
+    e.preventDefault();
 
-  document.getElementById('demandForm')
-    .addEventListener('submit', function(e) {
+    const r = {
+      id: "DEM-" + Date.now(),
+      zone: document.getElementById("zone").value.trim(),
+      woreda: document.getElementById("woreda").value.trim(),
+      kebele: document.getElementById("kebele").value.trim(),
+      crop: document.getElementById("crop").value,
+      season: document.getElementById("season").value,
+      area: Number(document.getElementById("areaInput").value),
+      areaUnit: "hectare",
+      product: document.getElementById("product").value,
+      quantity: Number(document.getElementById("quantity").value),
+      status: "Pending"
+    };
 
-      e.preventDefault();
-      
-   const recordId = 'DEM-' +
-  Date.now().toString();
-      const r = {
+    const role = localStorage.getItem("userRole");
+    const assignedLocation = String(
+      localStorage.getItem("assignedLocation") || ""
+    ).trim().toLowerCase();
 
-    id: recordId,  
+    if (!["Regional Admin", "Zone Officer", "Woreda Officer", "Kebele Officer"].includes(role)) {
+      alert("Access Denied! Invalid user role.");
+      return;
+    }
 
-        zone: document.getElementById('zone').value.trim(),
+    if (role !== "Regional Admin") {
+      if (!assignedLocation) {
+        alert("Your assigned location is missing.");
+        return;
+      }
 
-        woreda: document.getElementById('woreda').value.trim(),
+      if (
+        (role === "Zone Officer" && r.zone.toLowerCase() !== assignedLocation) ||
+        (role === "Woreda Officer" && r.woreda.toLowerCase() !== assignedLocation) ||
+        (role === "Kebele Officer" && r.kebele.toLowerCase() !== assignedLocation)
+      ) {
+        alert("Access Denied! You cannot register demand outside your assigned location.");
+        return;
+      }
+    }
 
-        kebele: document.getElementById('kebele').value.trim(),
+    if (
+      !r.zone || !r.woreda || !r.kebele ||
+      !r.crop || !r.season || !r.product ||
+      !Number.isFinite(r.area) || r.area <= 0 ||
+      !Number.isFinite(r.quantity) || r.quantity <= 0
+    ) {
+      alert("Please enter valid information.");
+      return;
+    }
 
-        crop: document.getElementById('crop').value,
+    const duplicate = records.some(old =>
+      String(old.zone || "").toLowerCase() === r.zone.toLowerCase() &&
+      String(old.woreda || "").toLowerCase() === r.woreda.toLowerCase() &&
+      String(old.kebele || "").toLowerCase() === r.kebele.toLowerCase() &&
+      old.crop === r.crop &&
+      old.season === r.season &&
+      old.product === r.product
+    );
 
-        season: document.getElementById('season').value,
+    if (duplicate) {
+      alert("This demand record already exists!");
+      return;
+    }
 
-        area: Number(document.getElementById('areaInput').value),
-        areaUnit: 'hectare',
+    records.push(r);
+    saveRecords();
 
-        product: document.getElementById('product').value,
+    addAuditLog(
+      "New Demand Registered: " + r.id + " | " +
+      r.zone + " | " + r.woreda + " | " +
+      r.kebele + " | " + r.product
+    );
 
-        quantity: Number(document.getElementById('quantity').value),
+    this.reset();
 
-        status: 'Pending'
-      };
+    document.getElementById("message").textContent =
+      "Saved successfully / በትክክል ተመዝግቧል።";
 
+    updateDashboard();
+    renderRecords();
+  });
+}    
      // CHECK USER LOCATION PERMISSION
 const role = localStorage.getItem("userRole");
 
