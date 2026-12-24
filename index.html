@@ -1653,8 +1653,10 @@ function updateReports() {
   document.getElementById("demandByCrop").innerHTML =
     cropHTML || "No report data yet.";
 }
-function setupDemandForm() {
-  document.getElementById("demandForm").addEventListener("submit", function(e) {
+ function setupDemandForm() {
+  const form = document.getElementById("demandForm");
+
+  form.addEventListener("submit", function(e) {
     e.preventDefault();
 
     const r = {
@@ -1672,39 +1674,51 @@ function setupDemandForm() {
     };
 
     const role = localStorage.getItem("userRole");
+
     const assignedLocation = String(
       localStorage.getItem("assignedLocation") || ""
     ).trim().toLowerCase();
 
-    if (!["Regional Admin", "Zone Officer", "Woreda Officer", "Kebele Officer"].includes(role)) {
-      alert("Access Denied! Invalid user role.");
+    const allowedRoles = [
+      "Regional Admin",
+      "Zone Officer",
+      "Woreda Officer",
+      "Kebele Officer"
+    ];
+
+    if (!allowedRoles.includes(role)) {
+      alert("የመግቢያ ፈቃድ የለዎትም።");
+      return;
+    }
+
+    if (!r.zone || !r.woreda || !r.kebele ||
+        !r.crop || !r.season || !r.product ||
+        !Number.isFinite(r.area) || r.area <= 0 ||
+        r.area > 1000000 ||
+        !Number.isFinite(r.quantity) || r.quantity <= 0 ||
+        r.quantity > 100000000) {
+      alert("እባክዎ ትክክለኛ መረጃ ያስገቡ።");
       return;
     }
 
     if (role !== "Regional Admin") {
       if (!assignedLocation) {
-        alert("Your assigned location is missing.");
+        alert("የተመደቡበት አካባቢ አልተገኘም።");
         return;
       }
 
-      if (
-        (role === "Zone Officer" && r.zone.toLowerCase() !== assignedLocation) ||
-        (role === "Woreda Officer" && r.woreda.toLowerCase() !== assignedLocation) ||
-        (role === "Kebele Officer" && r.kebele.toLowerCase() !== assignedLocation)
-      ) {
-        alert("Access Denied! You cannot register demand outside your assigned location.");
+      const locationMatches =
+        (role === "Zone Officer" &&
+          r.zone.toLowerCase() === assignedLocation) ||
+        (role === "Woreda Officer" &&
+          r.woreda.toLowerCase() === assignedLocation) ||
+        (role === "Kebele Officer" &&
+          r.kebele.toLowerCase() === assignedLocation);
+
+      if (!locationMatches) {
+        alert("ከተመደቡበት አካባቢ ውጭ መመዝገብ አይችሉም።");
         return;
       }
-    }
-
-    if (
-      !r.zone || !r.woreda || !r.kebele ||
-      !r.crop || !r.season || !r.product ||
-      !Number.isFinite(r.area) || r.area <= 0 ||
-      !Number.isFinite(r.quantity) || r.quantity <= 0
-    ) {
-      alert("Please enter valid information.");
-      return;
     }
 
     const duplicate = records.some(old =>
@@ -1717,7 +1731,7 @@ function setupDemandForm() {
     );
 
     if (duplicate) {
-      alert("This demand record already exists!");
+      alert("ይህ የፍላጎት መረጃ ከዚህ በፊት ተመዝግቧል።");
       return;
     }
 
@@ -1725,100 +1739,21 @@ function setupDemandForm() {
     saveRecords();
 
     addAuditLog(
-      "New Demand Registered: " + r.id + " | " +
-      r.zone + " | " + r.woreda + " | " +
-      r.kebele + " | " + r.product
+      "New Demand Registered: " +
+      r.id + " | " + r.zone + " | " +
+      r.woreda + " | " + r.kebele + " | " +
+      r.product
     );
 
-    this.reset();
+    form.reset();
 
     document.getElementById("message").textContent =
-      "Saved successfully / በትክክል ተመዝግቧል።";
+      "በትክክል ተመዝግቧል።";
 
     updateDashboard();
     renderRecords();
   });
-}    
-     // CHECK USER LOCATION PERMISSION
-const role = localStorage.getItem("userRole");
-
-const assignedLocation =
-  localStorage.getItem("assignedLocation") || "";
-
- if (
-  !["Regional Admin", "Zone Officer", "Woreda Officer", "Kebele Officer"].includes(role)
-) {
-  alert("Access Denied! Invalid user role.");
-  return;
-}
-  if (
-    !assignedLocation ||
-    (
-      role === "Zone Officer" &&
-      r.zone.toLowerCase() !== assignedLocation.toLowerCase()
-    ) ||
-    (
-      role === "Woreda Officer" &&
-      r.woreda.toLowerCase() !== assignedLocation.toLowerCase()
-    ) ||
-    (
-      role === "Kebele Officer" &&
-      r.kebele.toLowerCase() !== assignedLocation.toLowerCase()
-    )
-  ) {
-    alert("Access Denied! You cannot register demand outside your assigned location.");
-    return;
-  }
-}
-      if (
-       !r.zone || !r.woreda || !r.kebele ||
-!r.crop || !r.season || !r.product || 
-        !Number.isFinite(r.area) ||
-r.area <= 0 ||
-r.area > 1000000 ||
-       !Number.isFinite(r.quantity) ||
-r.quantity <= 0 ||
-r.quantity > 100000000
-      ) {
-
-        alert('Please enter valid information.');
-        return;
-      }
-
-   const duplicate = records.some(old =>
-  old.zone.toLowerCase() === r.zone.toLowerCase() &&
-  old.woreda.toLowerCase() === r.woreda.toLowerCase() &&
-  old.kebele.toLowerCase() === r.kebele.toLowerCase() &&
-  old.crop === r.crop &&
-  old.season === r.season &&
-  old.product === r.product
-);
-
-if (duplicate) {
-  alert("This demand record already exists!");
-  return;
-} 
-      records.push(r);
-
-      saveRecords();
-      addAuditLog(
-  "New Demand Registered: " +
-  r.id + " | " +
-  r.zone + " | " +
-  r.woreda + " | " +
-  r.kebele + " | " +
-  r.product
-);
-
-      this.reset();
-
-      document.getElementById('message').textContent =
-        'Saved successfully / በትክክል ተመዝግቧል።';
-
-      updateDashboard();
-      renderRecords();
-    });
-}
+}   
 
  // 10. DISPLAY RECORDS - TABLE AND CARD VIEW
 
