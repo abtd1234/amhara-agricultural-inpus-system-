@@ -1392,14 +1392,29 @@ function togglePassword() {
 }   
 
 // USER MANAGEMENT
-   let users = []; 
-function setupUserForm() {
+let users = [];
 
+function setupUserForm() {
   const form = document.getElementById("userForm");
 
- users = JSON.parse(
-  localStorage.getItem("amharaUsers") || "[]"
-);
+  if (!form) {
+    console.error("User form not found!");
+    return;
+  }
+
+  try {
+    users = JSON.parse(
+      localStorage.getItem("amharaUsers") || "[]"
+    );
+
+    if (!Array.isArray(users)) {
+      users = [];
+    }
+  } catch (error) {
+    console.error("User data error:", error);
+    users = [];
+  }
+
   form.addEventListener("submit", function(e) {
     e.preventDefault();
 
@@ -1408,38 +1423,51 @@ function setupUserForm() {
       return;
     }
 
-    const username = document.getElementById("newUsername").value.trim();
-    const password = document.getElementById("newPassword").value;
-    const role = document.getElementById("newRole").value;
-    const location = document.getElementById("newLocation").value.trim();
+    const username =
+      document.getElementById("newUsername").value.trim();
+
+    const password =
+      document.getElementById("newPassword").value;
+
+    const role =
+      document.getElementById("newRole").value;
+
+    const location =
+      document.getElementById("newLocation").value.trim();
 
     if (!username || !password || !role) {
       alert("Please complete all required fields.");
       return;
     }
+
     if (password.length < 8) {
-  alert("Password must be at least 8 characters!");
-  return;
-}
+      alert("Password must be at least 8 characters!");
+      return;
+    }
 
-  const allowedRoles = [
-  "Regional Admin",
-  "Zone Officer",
-  "Woreda Officer",
-  "Kebele Officer"
-];
+    const allowedRoles = [
+      "Regional Admin",
+      "Zone Officer",
+      "Woreda Officer",
+      "Kebele Officer"
+    ];
 
-if (!allowedRoles.includes(role)) {
-  alert("Invalid user role!");
-  return;
-}
+    if (!allowedRoles.includes(role)) {
+      alert("Invalid user role!");
+      return;
+    }
 
-if (role !== "Regional Admin" && !location) {
-  alert("Please enter assigned location.");
-  return;
-} 
+    if (role !== "Regional Admin" && !location) {
+      alert("Please enter assigned location.");
+      return;
+    }
 
-    if (users.some(u => u.username === username)) {
+    const duplicate = users.some(
+      u => String(u.username || "").toLowerCase() ===
+           username.toLowerCase()
+    );
+
+    if (duplicate) {
       alert("Username already exists!");
       return;
     }
@@ -1448,18 +1476,27 @@ if (role !== "Regional Admin" && !location) {
       username: username,
       password: password,
       role: role,
-      assignedLocation: location
+      assignedLocation: role === "Regional Admin" ? "" : location
     });
 
-    localStorage.setItem("amharaUsers", JSON.stringify(users));
-    
+    localStorage.setItem(
+      "amharaUsers",
+      JSON.stringify(users)
+    );
+
     renderUsers();
-    document.getElementById("userMessage").textContent =
-      "User created successfully!";
+
+    const message = document.getElementById("userMessage");
+
+    if (message) {
+      message.textContent = "User created successfully!";
+      message.style.color = "green";
+    }
 
     form.reset();
   });
-}   
+}
+    
   // DISPLAY USERS LIST
 function renderUsers() {
 
@@ -2278,16 +2315,28 @@ function saveSettings() {
   document.getElementById("settingsMessage").textContent =
     "Settings reset successfully!";
 } 
- function addAuditLog(action) {
+function addAuditLog(action) {
 
-  const logs = JSON.parse(
-    localStorage.getItem("amharaAuditLogs") || "[]"
-  );
+  let logs = [];
+
+  try {
+    logs = JSON.parse(
+      localStorage.getItem("amharaAuditLogs") || "[]"
+    );
+
+    if (!Array.isArray(logs)) {
+      logs = [];
+    }
+
+  } catch (error) {
+    console.error("Audit Log Error:", error);
+    logs = [];
+  }
 
   const log = {
     user: localStorage.getItem("loggedInUser") || "Unknown",
     role: localStorage.getItem("userRole") || "Unknown",
-    action: action,
+    action: String(action || "Unknown Action"),
     date: new Date().toLocaleString()
   };
 
@@ -2297,7 +2346,7 @@ function saveSettings() {
     "amharaAuditLogs",
     JSON.stringify(logs)
   );
-}
+}    
  function testAuditLog() {
   addAuditLog("TEST: Audit Log is working");
   renderAuditLog();
