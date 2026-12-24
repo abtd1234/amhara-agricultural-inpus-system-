@@ -1891,13 +1891,26 @@ function setRecordsView(view) {
 function renderRecords() {
 
   const el = document.getElementById('recordList');
+  const searchInput = document.getElementById('searchRecords');
 
-  const search = document.getElementById('searchRecords')
-    .value.toLowerCase().trim();
+  if (!el || !searchInput) return;
+
+  const search = searchInput.value.toLowerCase().trim();
+
+  const role = localStorage.getItem("userRole");
+
+  const canEditDelete = [
+    "Regional Admin",
+    "Zone Officer",
+    "Woreda Officer",
+    "Kebele Officer"
+  ].includes(role);
+
+  const canVerify = canVerifyReject();
 
   const visibleRecords = getVisibleRecords();
 
-const filtered = visibleRecords.filter(r =>
+  const filtered = visibleRecords.filter(r =>
     [
       r.zone,
       r.woreda,
@@ -1915,9 +1928,28 @@ const filtered = visibleRecords.filter(r =>
     return;
   }
 
+  function actionButtons(r) {
+
+    const id = escapeText(String(r.id));
+
+    return `
+      ${canEditDelete ? `
+        <button onclick="editRecord('${id}')">Edit</button>
+        <button onclick="deleteRecord('${id}')">Delete</button>
+      ` : ''}
+
+      ${canVerify ? `
+        <button onclick="verifyRecord('${id}')">Verify</button>
+        <button onclick="rejectRecord('${id}')">Reject</button>
+      ` : ''}
+    `;
+  }
+
   const cards = filtered.map((r, index) => `
     <div class="card">
+
       <h3>Record No: ${String(index + 1).padStart(2, '0')}</h3>
+
       <p>Kebele: ${escapeText(r.kebele)}</p>
       <p>Zone: ${escapeText(r.zone)}</p>
       <p>Woreda: ${escapeText(r.woreda)}</p>
@@ -1925,16 +1957,15 @@ const filtered = visibleRecords.filter(r =>
       <p>Area: ${Number(r.area).toFixed(2)} ha</p>
       <p>Product: ${escapeText(r.product)}</p>
       <p>Quantity: ${Number(r.quantity)} kg</p>
-      <p>Status:
-  <span class="status-${String(r.status || 'Pending').toLowerCase()}">
-    ${escapeText(r.status || 'Pending')}
-  </span>
-</p>
 
-      <button onclick="editRecord('${r.id}')">Edit</button>
-      <button onclick="deleteRecord('${r.id}')">Delete</button>
-      <button onclick="verifyRecord('${r.id}')">Verify</button>
-      <button onclick="rejectRecord('${r.id}')">Reject</button>
+      <p>Status:
+        <span class="status-${String(r.status || 'Pending').toLowerCase()}">
+          ${escapeText(r.status || 'Pending')}
+        </span>
+      </p>
+
+      ${actionButtons(r)}
+
     </div>
   `).join('');
 
@@ -1948,17 +1979,14 @@ const filtered = visibleRecords.filter(r =>
       <td>${Number(r.area).toFixed(2)}</td>
       <td>${escapeText(r.product)}</td>
       <td>${Number(r.quantity)}</td>
-    <td>
-  <span class="status-${String(r.status || 'Pending').toLowerCase()}">
-    ${escapeText(r.status || 'Pending')}
-  </span>
-</td>  
-        <td>
-        <button onclick="editRecord('${r.id}')">Edit</button>
-        <button onclick="deleteRecord('${r.id}')">Delete</button>
-        <button onclick="verifyRecord('${r.id}')">Verify</button>
-        <button onclick="rejectRecord('${r.id}')">Reject</button>
+
+      <td>
+        <span class="status-${String(r.status || 'Pending').toLowerCase()}">
+          ${escapeText(r.status || 'Pending')}
+        </span>
       </td>
+
+      <td>${actionButtons(r)}</td>
     </tr>
   `).join('');
 
@@ -1976,8 +2004,10 @@ const filtered = visibleRecords.filter(r =>
 
     ${recordsView !== 'cards' ? `
       <h3>Table View</h3>
+
       <div style="overflow-x:auto">
         <table style="width:100%;border-collapse:collapse;min-width:850px">
+
           <thead>
             <tr>
               <th>No.</th>
@@ -1992,31 +2022,42 @@ const filtered = visibleRecords.filter(r =>
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody>${tableRows}</tbody>
+
         </table>
       </div>
     ` : ''}
   `;
-}
-// 11. EDIT RECORD
-   function editRecord(id) {
+}    
+ // 11. EDIT RECORD
+function editRecord(id) {
+
+  const role = localStorage.getItem("userRole");
+
+  const allowedRoles = [
+    "Regional Admin",
+    "Zone Officer",
+    "Woreda Officer",
+    "Kebele Officer"
+  ];
+
+  if (!allowedRoles.includes(role)) {
+    alert("Access Denied!");
+    return;
+  }
 
   const r = getVisibleRecords().find(x => x.id === id);
 
   if (!r) {
     alert("Access Denied!");
     return;
-  } 
+  }
 
-  const area = prompt('Enter new area (ha):', r.area);
-
+  const area = prompt("Enter new area (ha):", r.area);
   if (area === null) return;
 
-  const quantity = prompt(
-    'Enter new quantity (kg):',
-    r.quantity
-  );
-
+  const quantity = prompt("Enter new quantity (kg):", r.quantity);
   if (quantity === null) return;
 
   if (
@@ -2025,8 +2066,7 @@ const filtered = visibleRecords.filter(r =>
     Number(area) <= 0 ||
     Number(quantity) <= 0
   ) {
-
-    alert('Enter valid positive numbers.');
+    alert("Enter valid positive numbers.");
     return;
   }
 
@@ -2034,40 +2074,58 @@ const filtered = visibleRecords.filter(r =>
   r.quantity = Number(quantity);
 
   saveRecords();
-  addAuditLog(
-  "Demand Edited: " + r.id
-);
+
+  addAuditLog("Demand Edited: " + r.id);
+
   updateDashboard();
   renderRecords();
+
+  alert("Record updated successfully.");
 }
+
 
 // 12. DELETE RECORD
 function deleteRecord(id) {
 
-  if (!confirm('Are you sure you want to delete this record?')) {
+  const role = localStorage.getItem("userRole");
+
+  const allowedRoles = [
+    "Regional Admin",
+    "Zone Officer",
+    "Woreda Officer",
+    "Kebele Officer"
+  ];
+
+  if (!allowedRoles.includes(role)) {
+    alert("Access Denied!");
     return;
   }
 
   const deletedRecord = getVisibleRecords().find(
-  r => r.id === id
-);
+    r => r.id === id
+  );
 
-if (!deletedRecord) {
-  alert("Access Denied!");
-  return;
-}
+  if (!deletedRecord) {
+    alert("Access Denied!");
+    return;
+  }
+
+  if (!confirm("Are you sure you want to delete this record?")) {
+    return;
+  }
+
   records = records.filter(r => r.id !== id);
 
   saveRecords();
-  addAuditLog(
-  "Demand Deleted: " + deletedRecord.id
-);
+
+  addAuditLog("Demand Deleted: " + deletedRecord.id);
+
   updateDashboard();
   renderRecords();
-}
 
-
-   // 13. VERIFY RECORD
+  alert("Record deleted successfully.");
+} 
+ // 13. VERIFY RECORD
 function verifyRecord(id) {
 
   if (!canVerifyReject()) {
@@ -2077,23 +2135,33 @@ function verifyRecord(id) {
 
   const r = getVisibleRecords().find(x => x.id === id);
 
-if (!r) {
-  alert("Access Denied!");
-  return;
-}
+  if (!r) {
+    alert("Access Denied!");
+    return;
+  }
 
-  r.status = 'Verified';
+  if (r.status === "Verified") {
+    alert("This record is already verified.");
+    return;
+  }
+
+  if (!confirm("Are you sure you want to verify this record?")) {
+    return;
+  }
+
+  r.status = "Verified";
 
   saveRecords();
 
-  addAuditLog(
-    "Demand Verified: " + r.id
-  );
+  addAuditLog("Demand Verified: " + r.id);
 
+  updateDashboard();
   renderRecords();
 
-  alert('Record verified successfully.');
-} 
+  alert("Record verified successfully.");
+}
+
+
 // 14. REJECT RECORD
 function rejectRecord(id) {
 
@@ -2101,25 +2169,35 @@ function rejectRecord(id) {
     alert("You do not have permission to reject records.");
     return;
   }
+
   const r = getVisibleRecords().find(x => x.id === id);
 
-if (!r) {
-  alert("Access Denied!");
-  return;
-}
+  if (!r) {
+    alert("Access Denied!");
+    return;
+  }
 
-  if (!confirm('Reject this record?')) return;
+  if (r.status === "Rejected") {
+    alert("This record is already rejected.");
+    return;
+  }
 
-  r.status = 'Rejected';
+  if (!confirm("Are you sure you want to reject this record?")) {
+    return;
+  }
+
+  r.status = "Rejected";
 
   saveRecords();
 
-  addAuditLog(
-    "Demand Rejected: " + r.id
-  );
+  addAuditLog("Demand Rejected: " + r.id);
 
+  updateDashboard();
   renderRecords();
-}    
+
+  alert("Record rejected successfully.");
+}   
+
 // 15. ESCAPE TEXT
 function escapeText(s) {
 
