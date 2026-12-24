@@ -1578,29 +1578,32 @@ function updateDashboard() {
   document.getElementById("products").textContent = products;
 
   updateReports();
-}    
-function updateReports() {
+} 
+ function updateReports() {
+
+  // የተጠቃሚውን ፈቃድ የሚያከብር መረጃ
+  const visibleRecords = getVisibleRecords();
 
   // REPORT SUMMARY
-  const total = records.length;
+  const total = visibleRecords.length;
 
-  const pending = records.filter(
+  const pending = visibleRecords.filter(
     r => (r.status || "Pending") === "Pending"
   ).length;
 
-  const verified = records.filter(
+  const verified = visibleRecords.filter(
     r => r.status === "Verified"
   ).length;
 
-  const rejected = records.filter(
+  const rejected = visibleRecords.filter(
     r => r.status === "Rejected"
   ).length;
 
-  const area = records.reduce(
+  const area = visibleRecords.reduce(
     (sum, r) => sum + Number(r.area || 0), 0
   );
 
-  const quantity = records.reduce(
+  const quantity = visibleRecords.reduce(
     (sum, r) => sum + Number(r.quantity || 0), 0
   );
 
@@ -1611,11 +1614,10 @@ function updateReports() {
   document.getElementById("reportVerified").textContent = verified;
   document.getElementById("reportRejected").textContent = rejected;
 
-
   // Demand grouped by Zone
   const zoneTotals = {};
 
-  records.forEach(record => {
+  visibleRecords.forEach(record => {
     const zone = record.zone || "Unknown";
 
     zoneTotals[zone] =
@@ -1625,18 +1627,17 @@ function updateReports() {
 
   const zoneHTML = Object.entries(zoneTotals)
     .map(([zone, quantity]) =>
-      `<p><strong>${zone}:</strong> ${quantity.toFixed(2)} kg</p>`
+      `<p><strong>${escapeText(zone)}:</strong> ${quantity.toFixed(2)} kg</p>`
     )
     .join("");
 
   document.getElementById("demandByZone").innerHTML =
     zoneHTML || "No report data yet.";
 
-
   // Demand grouped by Crop
   const cropTotals = {};
 
-  records.forEach(record => {
+  visibleRecords.forEach(record => {
     const crop = record.crop || "Unknown";
 
     cropTotals[crop] =
@@ -1646,13 +1647,13 @@ function updateReports() {
 
   const cropHTML = Object.entries(cropTotals)
     .map(([crop, quantity]) =>
-      `<p><strong>${crop}:</strong> ${quantity.toFixed(2)} kg</p>`
+      `<p><strong>${escapeText(crop)}:</strong> ${quantity.toFixed(2)} kg</p>`
     )
     .join("");
 
   document.getElementById("demandByCrop").innerHTML =
     cropHTML || "No report data yet.";
-}
+}   
  function setupDemandForm() {
   const form = document.getElementById("demandForm");
 
@@ -2249,38 +2250,81 @@ function saveSettings() {
   renderAuditLog();
 }   
 
-
 function renderAuditLog() {
 
-  const logs = JSON.parse(
-    localStorage.getItem("amharaAuditLogs") || "[]"
-  );
+  let logs = [];
+
+  try {
+    logs = JSON.parse(
+      localStorage.getItem("amharaAuditLogs") || "[]"
+    );
+
+    if (!Array.isArray(logs)) {
+      logs = [];
+    }
+
+  } catch (error) {
+    console.error("Audit Log Error:", error);
+    logs = [];
+  }
+
+  const searchInput = document.getElementById("searchAudit");
 
   const search = (
-    document.getElementById("searchAudit").value || ""
-  ).toLowerCase();
+    searchInput ? searchInput.value : ""
+  ).toLowerCase().trim();
 
-  const filtered = logs.filter(log =>
-    `${log.user} ${log.role} ${log.action} ${log.date}`
-      .toLowerCase().includes(search)
-  );
+  const filtered = logs.filter(log => {
+
+    const text = [
+      log.user,
+      log.role,
+      log.action,
+      log.date
+    ].join(" ").toLowerCase();
+
+    return text.includes(search);
+  });
 
   const container = document.getElementById("auditLogList");
+
+  if (!container) {
+    console.error("Audit Log container not found.");
+    return;
+  }
+
+  container.replaceChildren();
 
   if (filtered.length === 0) {
     container.textContent = "No activity recorded yet.";
     return;
   }
 
-  container.innerHTML = filtered.map(log => `
-    <div class="panel">
-      <strong>${log.action}</strong>
-      <p>User: ${log.user}</p>
-      <p>Role: ${log.role}</p>
-      <p>Date: ${log.date}</p>
-    </div>
-  `).join("");
-} 
+  filtered.forEach(log => {
+
+    const panel = document.createElement("div");
+    panel.className = "panel";
+
+    const action = document.createElement("strong");
+    action.textContent = String(log.action || "Unknown Action");
+
+    const user = document.createElement("p");
+    user.textContent = "User: " + String(log.user || "Unknown");
+
+    const role = document.createElement("p");
+    role.textContent = "Role: " + String(log.role || "Unknown");
+
+    const date = document.createElement("p");
+    date.textContent = "Date: " + String(log.date || "Unknown");
+
+    panel.appendChild(action);
+    panel.appendChild(user);
+    panel.appendChild(role);
+    panel.appendChild(date);
+
+    container.appendChild(panel);
+  });
+}
 function exportAuditLog() {
 
   const logs = JSON.parse(
