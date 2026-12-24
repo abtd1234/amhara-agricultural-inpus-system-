@@ -1067,24 +1067,40 @@ function saveRecords() {
     JSON.stringify(records)
   );
 }
-  // 1. BACKUP RECORDS
-  function backupRecords() {
-    const role = localStorage.getItem("userRole");
+  // 1. COMPLETE SYSTEM BACKUP
+function backupRecords() {
 
-if (role !== "Regional Admin") {
-  alert("Access Denied! Only Regional Admin can backup records.");
-  return;
-}
+  const role = localStorage.getItem("userRole");
 
-  if (!Array.isArray(records) || records.length === 0) {
-    alert("No records available for backup.");
+  if (role !== "Regional Admin") {
+    alert("የBackup ፈቃድ የለዎትም።");
     return;
   }
 
-  const backupData = JSON.stringify(records, null, 2);
+  const backupData = {
+    systemName: "Amhara Agricultural Input Management",
+    backupVersion: 1,
+    backupDate: new Date().toISOString(),
+
+    records: JSON.parse(
+      localStorage.getItem("amharaRecords") || "[]"
+    ),
+
+    users: JSON.parse(
+      localStorage.getItem("amharaUsers") || "[]"
+    ),
+
+    auditLogs: JSON.parse(
+      localStorage.getItem("amharaAuditLogs") || "[]"
+    ),
+
+    settings: JSON.parse(
+      localStorage.getItem("amharaSettings") || "{}"
+    )
+  };
 
   const blob = new Blob(
-    [backupData],
+    [JSON.stringify(backupData, null, 2)],
     { type: "application/json" }
   );
 
@@ -1092,25 +1108,28 @@ if (role !== "Regional Admin") {
 
   const link = document.createElement("a");
   link.href = url;
-  link.download = "Amhara_Records_Backup.json";
+  link.download = "Amhara_Full_System_Backup.json";
+
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-  alert("Backup completed successfully!");
+  alert("ሙሉ የሲስተም Backup በተሳካ ሁኔታ ተቀምጧል።");
 }
 
- // RESTORE RECORDS WITH VALIDATION
+
+// 2. RESTORE COMPLETE SYSTEM
 function restoreRecords(event) {
+
   const role = localStorage.getItem("userRole");
 
-if (role !== "Regional Admin") {
-  alert("Access Denied! Only Regional Admin can restore records.");
-  event.target.value = "";
-  return;
-}
+  if (role !== "Regional Admin") {
+    alert("የRestore ፈቃድ የለዎትም።");
+    event.target.value = "";
+    return;
+  }
 
   const file = event.target.files[0];
 
@@ -1122,94 +1141,128 @@ if (role !== "Regional Admin") {
 
     try {
 
-      const importedRecords = JSON.parse(e.target.result);
+      const imported = JSON.parse(e.target.result);
 
-      if (!Array.isArray(importedRecords)) {
-        throw new Error("Invalid backup format.");
-      }
-
-      if (importedRecords.length === 0) {
-        throw new Error("Backup file is empty.");
+      if (
+        !imported ||
+        typeof imported !== "object" ||
+        !Array.isArray(imported.records) ||
+        !Array.isArray(imported.users) ||
+        !Array.isArray(imported.auditLogs) ||
+        typeof imported.settings !== "object" ||
+        imported.settings === null ||
+        Array.isArray(imported.settings)
+      ) {
+        throw new Error("የBackup ፋይሉ ቅርጽ ትክክል አይደለም።");
       }
 
       const requiredFields = [
-        "zone",
-        "woreda",
-        "kebele",
-        "crop",
-        "season",
-        "area",
-        "product",
-        "quantity",
-        "status"
+        "zone", "woreda", "kebele",
+        "crop", "season", "area",
+        "product", "quantity", "status"
       ];
 
-      importedRecords.forEach((record, index) => {
+      imported.records.forEach((record, index) => {
 
         if (
+          !record ||
           typeof record !== "object" ||
-          record === null ||
           Array.isArray(record)
         ) {
-          throw new Error(
-            "Invalid record at row " + (index + 1)
-          );
+          throw new Error("በመዝገብ " + (index + 1) + " ላይ ስህተት አለ።");
         }
 
         requiredFields.forEach(field => {
-
           if (!(field in record)) {
             throw new Error(
-              "Missing " + field +
-              " in record " + (index + 1)
+              "መረጃው " + field +
+              " በመዝገብ " + (index + 1) +
+              " ውስጥ የለም።"
             );
           }
-
         });
 
         if (
           !Number.isFinite(Number(record.area)) ||
-          Number(record.area) < 0 ||
+          Number(record.area) <= 0 ||
           !Number.isFinite(Number(record.quantity)) ||
-          Number(record.quantity) < 0
+          Number(record.quantity) <= 0
         ) {
           throw new Error(
-            "Invalid area or quantity in record " +
-            (index + 1)
+            "በመዝገብ " + (index + 1) +
+            " ላይ የቦታ ወይም የመጠን መረጃ ስህተት አለ።"
           );
         }
-
       });
 
-      const confirmed = confirm(
-        "Restore " + importedRecords.length +
-        " records? Current records will be replaced."
-      );
+      if (!confirm(
+        "የአሁኑ የሲስተም መረጃ በBackup መረጃ ይተካል። መቀጠል ይፈልጋሉ?"
+      )) {
+        return;
+      }
 
-      if (!confirmed) return;
+      // የአሁኑን መረጃ ለመመለስ ጊዜያዊ ቅጂ
+      const keys = [
+        "amharaRecords",
+        "amharaUsers",
+        "amharaAuditLogs",
+        "amharaSettings"
+      ];
 
-      const oldRecords = records;
+      const oldData = {};
 
-      records = importedRecords;
+      keys.forEach(key => {
+        oldData[key] = localStorage.getItem(key);
+      });
 
       try {
-        saveRecords();
-      } catch (saveError) {
-        records = oldRecords;
-        throw saveError;
+
+        localStorage.setItem(
+          "amharaRecords",
+          JSON.stringify(imported.records)
+        );
+
+        localStorage.setItem(
+          "amharaUsers",
+          JSON.stringify(imported.users)
+        );
+
+        localStorage.setItem(
+          "amharaAuditLogs",
+          JSON.stringify(imported.auditLogs)
+        );
+
+        localStorage.setItem(
+          "amharaSettings",
+          JSON.stringify(imported.settings)
+        );
+
+        records = imported.records;
+
+      } catch (error) {
+
+        keys.forEach(key => {
+          if (oldData[key] === null) {
+            localStorage.removeItem(key);
+          } else {
+            localStorage.setItem(key, oldData[key]);
+          }
+        });
+
+        throw error;
       }
 
       renderRecords();
       updateDashboard();
 
       alert(
-        "Backup restored successfully! Total records: " +
+        "Restore ተሳክቷል። የመዝገቦች ብዛት: " +
         records.length
       );
 
     } catch (error) {
 
-      alert("RESTORE ERROR: " + error.message);
+      alert("Restore ስህተት: " + error.message);
 
     } finally {
 
@@ -1219,12 +1272,12 @@ if (role !== "Regional Admin") {
   };
 
   reader.onerror = function() {
-    alert("Could not read the backup file.");
+    alert("የBackup ፋይሉን ማንበብ አልተቻለም።");
     event.target.value = "";
   };
 
   reader.readAsText(file);
-}   
+}  
  function exportRecords() {
 
   const data = getVisibleRecords();
