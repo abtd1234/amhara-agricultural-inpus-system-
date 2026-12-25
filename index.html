@@ -1156,161 +1156,248 @@ function backupRecords() {
 // 2. RESTORE COMPLETE SYSTEM
 function restoreRecords(event) {
 
-  const role = localStorage.getItem("userRole");
-
-  if (role !== "Regional Admin") {
-    alert("የRestore ፈቃድ የለዎትም።");
-    event.target.value = "";
+  if (!event || !event.target) {
+    alert("Restore ማድረግ አልተቻለም።");
     return;
   }
 
-  const file = event.target.files[0];
+  const fileInput = event.target;
 
-  if (!file) return;
+  try {
 
-  const reader = new FileReader();
+    const role = localStorage.getItem("userRole");
 
-  reader.onload = function(e) {
+    if (role !== "Regional Admin") {
+      alert("የRestore ፈቃድ የለዎትም።");
+      fileInput.value = "";
+      return;
+    }
 
-    try {
+    const file = fileInput.files[0];
 
-      const imported = JSON.parse(e.target.result);
+    if (!file) return;
 
-      if (
-        !imported ||
-        typeof imported !== "object" ||
-        !Array.isArray(imported.records) ||
-        !Array.isArray(imported.users) ||
-        !Array.isArray(imported.auditLogs) ||
-        typeof imported.settings !== "object" ||
-        imported.settings === null ||
-        Array.isArray(imported.settings)
-      ) {
-        throw new Error("የBackup ፋይሉ ቅርጽ ትክክል አይደለም።");
-      }
+    if (!file.name.toLowerCase().endsWith(".json")) {
+      alert("እባክዎ JSON Backup ፋይል ይምረጡ።");
+      fileInput.value = "";
+      return;
+    }
 
-      const requiredFields = [
-        "zone", "woreda", "kebele",
-        "crop", "season", "area",
-        "product", "quantity", "status"
-      ];
+    const reader = new FileReader();
 
-      imported.records.forEach((record, index) => {
+    reader.onload = function(e) {
 
+      try {
+
+        const imported = JSON.parse(e.target.result);
+
+        // CHECK BACKUP STRUCTURE
         if (
-          !record ||
-          typeof record !== "object" ||
-          Array.isArray(record)
+          !imported ||
+          typeof imported !== "object" ||
+          imported.systemName !==
+            "Amhara Agricultural Input Management" ||
+          !Array.isArray(imported.records) ||
+          !Array.isArray(imported.users) ||
+          !Array.isArray(imported.auditLogs) ||
+          typeof imported.settings !== "object" ||
+          imported.settings === null ||
+          Array.isArray(imported.settings)
         ) {
-          throw new Error("በመዝገብ " + (index + 1) + " ላይ ስህተት አለ።");
+          throw new Error("የBackup ፋይሉ ቅርጽ ትክክል አይደለም።");
         }
 
-        requiredFields.forEach(field => {
-          if (!(field in record)) {
+        // CHECK RECORDS
+        const requiredFields = [
+          "zone", "woreda", "kebele",
+          "crop", "season", "area",
+          "product", "quantity", "status"
+        ];
+
+        imported.records.forEach((record, index) => {
+
+          if (
+            !record ||
+            typeof record !== "object" ||
+            Array.isArray(record)
+          ) {
             throw new Error(
-              "መረጃው " + field +
-              " በመዝገብ " + (index + 1) +
-              " ውስጥ የለም።"
+              "በRecord " + (index + 1) + " ላይ ስህተት አለ።"
+            );
+          }
+
+          requiredFields.forEach(field => {
+            if (!(field in record)) {
+              throw new Error(
+                field + " በRecord " + (index + 1) +
+                " ውስጥ የለም።"
+              );
+            }
+          });
+
+          if (
+            !Number.isFinite(Number(record.area)) ||
+            Number(record.area) <= 0 ||
+            !Number.isFinite(Number(record.quantity)) ||
+            Number(record.quantity) <= 0 ||
+            !["Pending", "Verified", "Rejected"].includes(record.status)
+          ) {
+            throw new Error(
+              "በRecord " + (index + 1) + " ላይ የመረጃ ስህተት አለ።"
             );
           }
         });
 
-        if (
-          !Number.isFinite(Number(record.area)) ||
-          Number(record.area) <= 0 ||
-          !Number.isFinite(Number(record.quantity)) ||
-          Number(record.quantity) <= 0
-        ) {
-          throw new Error(
-            "በመዝገብ " + (index + 1) +
-            " ላይ የቦታ ወይም የመጠን መረጃ ስህተት አለ።"
-          );
-        }
-      });
+        // CHECK USERS
+        const allowedRoles = [
+          "Regional Admin",
+          "Zone Officer",
+          "Woreda Officer",
+          "Kebele Officer"
+        ];
 
-      if (!confirm(
-        "የአሁኑ የሲስተም መረጃ በBackup መረጃ ይተካል። መቀጠል ይፈልጋሉ?"
-      )) {
-        return;
-      }
+        imported.users.forEach((user, index) => {
 
-      // የአሁኑን መረጃ ለመመለስ ጊዜያዊ ቅጂ
-      const keys = [
-        "amharaRecords",
-        "amharaUsers",
-        "amharaAuditLogs",
-        "amharaSettings"
-      ];
-
-      const oldData = {};
-
-      keys.forEach(key => {
-        oldData[key] = localStorage.getItem(key);
-      });
-
-      try {
-
-        localStorage.setItem(
-          "amharaRecords",
-          JSON.stringify(imported.records)
-        );
-
-        localStorage.setItem(
-          "amharaUsers",
-          JSON.stringify(imported.users)
-        );
-
-        localStorage.setItem(
-          "amharaAuditLogs",
-          JSON.stringify(imported.auditLogs)
-        );
-
-        localStorage.setItem(
-          "amharaSettings",
-          JSON.stringify(imported.settings)
-        );
-
-        records = imported.records;
-
-      } catch (error) {
-
-        keys.forEach(key => {
-          if (oldData[key] === null) {
-            localStorage.removeItem(key);
-          } else {
-            localStorage.setItem(key, oldData[key]);
+          if (
+            !user ||
+            typeof user !== "object" ||
+            Array.isArray(user) ||
+            typeof user.username !== "string" ||
+            !user.username.trim() ||
+            typeof user.password !== "string" ||
+            !allowedRoles.includes(user.role)
+          ) {
+            throw new Error(
+              "በUser " + (index + 1) + " ላይ ስህተት አለ።"
+            );
           }
         });
 
-        throw error;
+        // CHECK AUDIT LOGS
+        imported.auditLogs.forEach((log, index) => {
+
+          if (
+            !log ||
+            typeof log !== "object" ||
+            Array.isArray(log)
+          ) {
+            throw new Error(
+              "በAudit Log " + (index + 1) + " ላይ ስህተት አለ።"
+            );
+          }
+        });
+
+        if (!confirm(
+          "የአሁኑ የሲስተም መረጃ በBackup መረጃ ይተካል። መቀጠል ይፈልጋሉ?"
+        )) {
+          return;
+        }
+
+        // SAVE OLD DATA
+        const keys = [
+          "amharaRecords",
+          "amharaUsers",
+          "amharaAuditLogs",
+          "amharaSettings"
+        ];
+
+        const oldData = {};
+
+        keys.forEach(key => {
+          oldData[key] = localStorage.getItem(key);
+        });
+
+        try {
+
+          // RESTORE DATA
+          localStorage.setItem(
+            "amharaRecords",
+            JSON.stringify(imported.records)
+          );
+
+          localStorage.setItem(
+            "amharaUsers",
+            JSON.stringify(imported.users)
+          );
+
+          localStorage.setItem(
+            "amharaAuditLogs",
+            JSON.stringify(imported.auditLogs)
+          );
+
+          localStorage.setItem(
+            "amharaSettings",
+            JSON.stringify(imported.settings)
+          );
+
+        } catch (error) {
+
+          // ROLLBACK OLD DATA
+          try {
+
+            keys.forEach(key => {
+              if (oldData[key] === null) {
+                localStorage.removeItem(key);
+              } else {
+                localStorage.setItem(key, oldData[key]);
+              }
+            });
+
+          } catch (rollbackError) {
+
+            console.error("Rollback Error:", rollbackError);
+
+            alert(
+              "ከRestore በኋላ የቀድሞ መረጃን መመለስ አልተቻለም።"
+            );
+          }
+
+          throw error;
+        }
+
+        // UPDATE APPLICATION
+        records = imported.records;
+
+        renderRecords();
+        updateDashboard();
+
+        alert(
+          "Restore ተሳክቷል።\n" +
+          "Records: " + records.length +
+          "\nUsers: " + imported.users.length
+        );
+
+      } catch (error) {
+
+        console.error("Restore Error:", error);
+
+        alert("Restore ስህተት: " + error.message);
+
+      } finally {
+
+        fileInput.value = "";
+
       }
+    };
 
-      renderRecords();
-      updateDashboard();
+    reader.onerror = function() {
 
-      alert(
-        "Restore ተሳክቷል። የመዝገቦች ብዛት: " +
-        records.length
-      );
+      alert("የBackup ፋይሉን ማንበብ አልተቻለም።");
+      fileInput.value = "";
 
-    } catch (error) {
+    };
 
-      alert("Restore ስህተት: " + error.message);
+    reader.readAsText(file);
 
-    } finally {
+  } catch (error) {
 
-      event.target.value = "";
+    console.error("Restore Error:", error);
 
-    }
-  };
+    alert("Restore ስህተት: " + error.message);
+    fileInput.value = "";
 
-  reader.onerror = function() {
-    alert("የBackup ፋይሉን ማንበብ አልተቻለም።");
-    event.target.value = "";
-  };
-
-  reader.readAsText(file);
-}  
+  }
+}
  function exportRecords() {
 
   const data = getVisibleRecords();
