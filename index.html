@@ -1061,64 +1061,97 @@ function logout() {
 
 // 6. SAVE RECORDS
 function saveRecords() {
+  try {
+    if (!Array.isArray(records)) {
+      throw new Error("Records data is invalid!");
+    }
 
-  localStorage.setItem(
-    "amharaRecords",
-    JSON.stringify(records)
-  );
-}
-  // 1. COMPLETE SYSTEM BACKUP
-function backupRecords() {
+    localStorage.setItem(
+      "amharaRecords",
+      JSON.stringify(records)
+    );
 
-  const role = localStorage.getItem("userRole");
+    return true;
 
-  if (role !== "Regional Admin") {
-    alert("የBackup ፈቃድ የለዎትም።");
-    return;
+  } catch (error) {
+    console.error("Save Records Error:", error);
+
+    alert(
+      "መረጃውን ማስቀመጥ አልተቻለም። " +
+      "የስልኩን Storage ያረጋግጡ።"
+    );
+
+    return false;
   }
-
-  const backupData = {
-    systemName: "Amhara Agricultural Input Management",
-    backupVersion: 1,
-    backupDate: new Date().toISOString(),
-
-    records: JSON.parse(
-      localStorage.getItem("amharaRecords") || "[]"
-    ),
-
-    users: JSON.parse(
-      localStorage.getItem("amharaUsers") || "[]"
-    ),
-
-    auditLogs: JSON.parse(
-      localStorage.getItem("amharaAuditLogs") || "[]"
-    ),
-
-    settings: JSON.parse(
-      localStorage.getItem("amharaSettings") || "{}"
-    )
-  };
-
-  const blob = new Blob(
-    [JSON.stringify(backupData, null, 2)],
-    { type: "application/json" }
-  );
-
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "Amhara_Full_System_Backup.json";
-
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-  alert("ሙሉ የሲስተም Backup በተሳካ ሁኔታ ተቀምጧል።");
 }
+// 1. COMPLETE SYSTEM BACKUP
+function backupRecords() {
+  try {
+    const role = localStorage.getItem("userRole");
 
+    if (role !== "Regional Admin") {
+      alert("የBackup ፈቃድ የለዎትም።");
+      return;
+    }
+
+    const readData = (key, fallback) => {
+      const raw = localStorage.getItem(key);
+
+      if (raw === null) return fallback;
+
+      return JSON.parse(raw);
+    };
+
+    const backupData = {
+      systemName: "Amhara Agricultural Input Management",
+      backupVersion: 1,
+      backupDate: new Date().toISOString(),
+
+      records: readData("amharaRecords", []),
+      users: readData("amharaUsers", []),
+      auditLogs: readData("amharaAuditLogs", []),
+      settings: readData("amharaSettings", {})
+    };
+
+    if (
+      !Array.isArray(backupData.records) ||
+      !Array.isArray(backupData.users) ||
+      !Array.isArray(backupData.auditLogs) ||
+      typeof backupData.settings !== "object" ||
+      backupData.settings === null ||
+      Array.isArray(backupData.settings)
+    ) {
+      throw new Error("Backup data structure is invalid!");
+    }
+
+    const blob = new Blob(
+      [JSON.stringify(backupData, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Amhara_Full_System_Backup.json";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+    alert("ሙሉ የሲስተም Backup ተዘጋጅቷል።");
+
+  } catch (error) {
+    console.error("Backup Error:", error);
+
+    alert(
+      "Backup ማድረግ አልተቻለም። " +
+      "የመረጃውን ሁኔታ ያረጋግጡ።"
+    );
+  }
+}
 
 // 2. RESTORE COMPLETE SYSTEM
 function restoreRecords(event) {
