@@ -1743,10 +1743,14 @@ function updateDashboard() {
 
   document.getElementById("demandByCrop").innerHTML =
     cropHTML || "No report data yet.";
-}   
- function setupDemandForm() {
+}
+  function setupDemandForm() {
   const form = document.getElementById("demandForm");
 
+  if (!form) {
+    console.error("Demand form not found!");
+    return;
+  }  
   form.addEventListener("submit", function(e) {
     e.preventDefault();
 
